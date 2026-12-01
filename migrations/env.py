@@ -1,5 +1,5 @@
-﻿from logging.config import fileConfig
-import os
+﻿import os
+from logging.config import fileConfig
 from pathlib import Path
 
 from alembic import context
@@ -8,14 +8,6 @@ from sqlalchemy import create_engine, pool
 from sqlalchemy.engine import URL
 
 from app.infrastructure.database import Base
-from app.infrastructure.models import (
-    ClienteORM,
-    ServicioORM,
-    ProfesionalORM,
-    ProfesionalServicioORM,
-    ReservaORM,
-    CitaORM,
-)
 
 config = context.config
 

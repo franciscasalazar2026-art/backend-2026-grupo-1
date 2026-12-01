@@ -5,15 +5,14 @@
 import os
 from collections.abc import Iterator
 
-# The application validates its PostgreSQL settings when the database module
-# is imported. Test requests replace that dependency with an in-memory SQLite
-# database, so these values are placeholders and never open a PostgreSQL link.
 for key, value in {
     "DB_HOST": "127.0.0.1",
     "DB_PORT": "5432",
     "DB_NAME": "backend_tests",
     "DB_USER": "backend_tests",
     "DB_PASSWORD": "backend_tests",
+    "JWT_SECRET_KEY": "test-only-secret-key-not-for-production-2026",
+    "JWT_ALGORITHM": "HS256",
 }.items():
     os.environ.setdefault(key, value)
 

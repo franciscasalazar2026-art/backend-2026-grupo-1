@@ -109,19 +109,31 @@ def test_missing_professional_returns_not_found(client, method, suffix, body):
 
     assert response.status_code == 404, response.text
 
-
 def test_rejects_assignment_for_invalid_service_or_inactive_professional(
-    client, agenda_ids
+    admin_client, agenda_ids
 ):
     path = f"/profesionales/{agenda_ids['profesional_id']}"
     assignment_path = f"{path}/servicios"
-    assert client.post(assignment_path, json={"servicio_id": True}).status_code == 422
-    assert client.post(assignment_path, json={"servicio_id": 98765}).status_code == 404
-    assert client.delete(path).status_code == 204
+
     assert (
-        client.post(
+        admin_client.post(
+            assignment_path,
+            json={"servicio_id": True},
+        ).status_code == 422
+    )
+
+    assert (
+        admin_client.post(
+            assignment_path,
+            json={"servicio_id": 98765},
+        ).status_code == 404
+    )
+
+    assert admin_client.delete(path).status_code == 204
+
+    assert (
+        admin_client.post(
             assignment_path,
             json={"servicio_id": agenda_ids["servicio_id"]},
-        ).status_code
-        == 404
+        ).status_code == 404
     )

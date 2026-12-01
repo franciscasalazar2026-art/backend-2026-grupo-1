@@ -1,4 +1,4 @@
-﻿from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.application.services.profesional_servicio import (
     ProfesionalInactivo,
@@ -6,7 +6,11 @@ from app.application.services.profesional_servicio import (
     ServicioNoEncontrado,
     ServicioProfesional,
 )
-from app.presentation.dependencies import obtener_servicio_profesional
+from app.domain.models import UsuarioAutenticado
+from app.presentation.dependencies import (
+    obtener_servicio_profesional,
+    require_role,
+)
 from app.presentation.schemas.dtos.profesional_dto import (
     Profesional,
     ProfesionalCreate,
@@ -26,13 +30,13 @@ router = APIRouter(
     "",
     response_model=RespuestaPaginada[Profesional],
     summary="Listar profesionales paginados",
-    description="Obtiene un listado paginado de profesionales con búsqueda por nombre o especialidad y filtro de activos.",
+    description="Obtiene profesionales con búsqueda y filtro de activos.",
 )
 def listar_profesionales(
     buscar: str | None = Query(None, description="Texto a buscar en nombre o especialidad"),
-    solo_activos: bool = Query(True, description="Si es verdadero, retorna únicamente profesionales activos"),
-    pagina: int = Query(1, ge=1, description="Número de página (inicia en 1)"),
-    limite: int = Query(10, ge=1, le=100, description="Cantidad de elementos por página"),
+    solo_activos: bool = Query(True, description="Mostrar únicamente profesionales activos"),
+    pagina: int = Query(1, ge=1),
+    limite: int = Query(10, ge=1, le=100),
     servicio: ServicioProfesional = Depends(obtener_servicio_profesional),
 ):
     return servicio.listar(
@@ -47,13 +51,17 @@ def listar_profesionales(
     "",
     response_model=Profesional,
     status_code=status.HTTP_201_CREATED,
+    responses={
+        401: {"description": "Credenciales ausentes o inválidas"},
+        403: {"description": "Rol sin permiso"},
+        409: {"description": "Correo electrónico ya registrado"},
+    },
     summary="Registrar un nuevo profesional",
-    responses={409: {"description": "Correo electrónico ya registrado o conflicto de datos"}},
-    description="Crea un nuevo profesional en el sistema.",
 )
 def crear_profesional(
     datos: ProfesionalCreate,
     servicio: ServicioProfesional = Depends(obtener_servicio_profesional),
+    _: UsuarioAutenticado = Depends(require_role("admin")),
 ):
     try:
         return servicio.crear(datos.model_dump())
@@ -66,7 +74,6 @@ def crear_profesional(
     response_model=Profesional,
     summary="Obtener detalle de un profesional",
     responses={404: {"description": "Profesional no encontrado"}},
-    description="Consulta los datos de un profesional específico por su ID.",
 )
 def obtener_profesional(
     profesional_id: int,
@@ -81,17 +88,19 @@ def obtener_profesional(
 @router.put(
     "/{profesional_id}",
     response_model=Profesional,
-    summary="Actualizar un profesional",
     responses={
+        401: {"description": "Credenciales ausentes o inválidas"},
+        403: {"description": "Rol sin permiso"},
         404: {"description": "Profesional no encontrado"},
-        409: {"description": "Conflicto de datos al actualizar"},
+        409: {"description": "Conflicto de datos"},
     },
-    description="Actualiza los datos de un profesional existente.",
+    summary="Actualizar un profesional",
 )
 def actualizar_profesional(
     profesional_id: int,
     datos: ProfesionalUpdate,
     servicio: ServicioProfesional = Depends(obtener_servicio_profesional),
+    _: UsuarioAutenticado = Depends(require_role("admin")),
 ):
     try:
         return servicio.actualizar(
@@ -108,13 +117,17 @@ def actualizar_profesional(
 @router.delete(
     "/{profesional_id}",
     status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        401: {"description": "Credenciales ausentes o inválidas"},
+        403: {"description": "Rol sin permiso"},
+        404: {"description": "Profesional no encontrado"},
+    },
     summary="Desactivar un profesional",
-    responses={404: {"description": "Profesional no encontrado"}},
-    description="Realiza un borrado lógico del profesional marcándolo como inactivo.",
 )
 def eliminar_profesional(
     profesional_id: int,
     servicio: ServicioProfesional = Depends(obtener_servicio_profesional),
+    _: UsuarioAutenticado = Depends(require_role("admin")),
 ):
     try:
         servicio.desactivar(profesional_id)
@@ -125,13 +138,17 @@ def eliminar_profesional(
 @router.patch(
     "/{profesional_id}/restaurar",
     response_model=Profesional,
-    summary="Restaurar un profesional desactivado",
-    responses={404: {"description": "Profesional no encontrado"}},
-    description="Reactiva un profesional previamente desactivado.",
+    responses={
+        401: {"description": "Credenciales ausentes o inválidas"},
+        403: {"description": "Rol sin permiso"},
+        404: {"description": "Profesional no encontrado"},
+    },
+    summary="Restaurar un profesional",
 )
 def restaurar_profesional(
     profesional_id: int,
     servicio: ServicioProfesional = Depends(obtener_servicio_profesional),
+    _: UsuarioAutenticado = Depends(require_role("admin")),
 ):
     try:
         return servicio.restaurar(profesional_id)
@@ -142,8 +159,6 @@ def restaurar_profesional(
 @router.get(
     "/{profesional_id}/servicios",
     summary="Listar servicios asignados a un profesional",
-    responses={404: {"description": "Profesional no encontrado"}},
-    description="Obtiene el listado de servicios habilitados para un profesional específico.",
 )
 def listar_servicios_profesional(
     profesional_id: int,
@@ -158,41 +173,30 @@ def listar_servicios_profesional(
 @router.post(
     "/{profesional_id}/servicios",
     status_code=status.HTTP_201_CREATED,
-    summary="Asignar un servicio a un profesional",
     responses={
-        404: {"description": "Profesional o servicio no encontrado o inactivo"},
-        409: {"description": "El servicio ya estaba asignado al profesional"},
+        401: {"description": "Credenciales ausentes o inválidas"},
+        403: {"description": "Rol sin permiso"},
+        404: {"description": "Profesional o servicio no encontrado"},
+        409: {"description": "Servicio ya asignado"},
     },
-    description="Asocia un servicio activo del catálogo a un profesional activo.",
+    summary="Asignar un servicio a un profesional",
 )
 def asignar_servicio(
     profesional_id: int,
     datos: dict,
     servicio: ServicioProfesional = Depends(obtener_servicio_profesional),
+    _: UsuarioAutenticado = Depends(require_role("admin")),
 ):
     try:
         servicio_id = datos.get("servicio_id")
-
-        return servicio.asignar_servicio(
-            profesional_id,
-            servicio_id,
-        )
+        return servicio.asignar_servicio(profesional_id, servicio_id)
 
     except ProfesionalNoEncontrado:
-        raise HTTPException(
-            status_code=404,
-            detail="Profesional no encontrado.",
-        )
+        raise HTTPException(status_code=404, detail="Profesional no encontrado.")
     except ProfesionalInactivo:
-        raise HTTPException(
-            status_code=404,
-            detail="Profesional no encontrado o inactivo.",
-        )
+        raise HTTPException(status_code=404, detail="Profesional no encontrado o inactivo.")
     except ServicioNoEncontrado:
-        raise HTTPException(
-            status_code=404,
-            detail="Servicio no encontrado o inactivo.",
-        )
+        raise HTTPException(status_code=404, detail="Servicio no encontrado o inactivo.")
     except ValueError as error:
         mensaje = str(error)
         codigo = 409 if "ya está asignado" in mensaje else 422

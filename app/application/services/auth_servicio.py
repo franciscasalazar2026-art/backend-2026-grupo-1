@@ -323,7 +323,8 @@ class AuthServicio:
         )
         if (
             os.getenv("APP_ENV", "production").lower() == "development"
-            and os.getenv("RECOVERY_TOKEN_RETURN_IN_RESPONSE", "false").lower() == "true"
+            and os.getenv("RECOVERY_TOKEN_RETURN_IN_RESPONSE", "false").lower()
+            == "true"
         ):
             return {
                 **respuesta_generica,

@@ -60,6 +60,7 @@ def test_openapi_documents_routes_parameters_models_and_status_codes(client):
         ("/auth/me", "get"),
         ("/clientes", "get"),
         ("/clientes", "post"),
+        ("/clientes/{cliente_id}", "get"),
         ("/servicios", "post"),
         ("/citas", "get"),
         ("/citas", "post"),

@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.application.services.profesional_servicio import (
@@ -66,7 +67,10 @@ def crear_profesional(
     try:
         return servicio.crear(datos.model_dump())
     except ValueError as error:
-        raise HTTPException(status_code=409, detail=str(error))
+        raise HTTPException(
+            status_code=409,
+            detail=str(error),
+        ) from error
 
 
 @router.get(
@@ -81,8 +85,11 @@ def obtener_profesional(
 ):
     try:
         return servicio.obtener(profesional_id)
-    except ProfesionalNoEncontrado:
-        raise HTTPException(status_code=404, detail="Profesional no encontrado.")
+    except ProfesionalNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Profesional no encontrado.",
+        ) from error
 
 
 @router.put(
@@ -107,11 +114,17 @@ def actualizar_profesional(
             profesional_id,
             datos.model_dump(exclude_unset=True),
         )
-    except ProfesionalNoEncontrado:
-        raise HTTPException(status_code=404, detail="Profesional no encontrado.")
+    except ProfesionalNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Profesional no encontrado.",
+        ) from error
     except ValueError as error:
         codigo = 409 if "No se pudo actualizar" in str(error) else 422
-        raise HTTPException(status_code=codigo, detail=str(error))
+        raise HTTPException(
+            status_code=codigo,
+            detail=str(error),
+        ) from error
 
 
 @router.delete(
@@ -131,8 +144,11 @@ def eliminar_profesional(
 ):
     try:
         servicio.desactivar(profesional_id)
-    except ProfesionalNoEncontrado:
-        raise HTTPException(status_code=404, detail="Profesional no encontrado.")
+    except ProfesionalNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Profesional no encontrado.",
+        ) from error
 
 
 @router.patch(
@@ -152,8 +168,11 @@ def restaurar_profesional(
 ):
     try:
         return servicio.restaurar(profesional_id)
-    except ProfesionalNoEncontrado:
-        raise HTTPException(status_code=404, detail="Profesional no encontrado.")
+    except ProfesionalNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Profesional no encontrado.",
+        ) from error
 
 
 @router.get(
@@ -166,8 +185,11 @@ def listar_servicios_profesional(
 ):
     try:
         return servicio.listar_servicios(profesional_id)
-    except ProfesionalNoEncontrado:
-        raise HTTPException(status_code=404, detail="Profesional no encontrado.")
+    except ProfesionalNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Profesional no encontrado.",
+        ) from error
 
 
 @router.post(
@@ -191,13 +213,25 @@ def asignar_servicio(
         servicio_id = datos.get("servicio_id")
         return servicio.asignar_servicio(profesional_id, servicio_id)
 
-    except ProfesionalNoEncontrado:
-        raise HTTPException(status_code=404, detail="Profesional no encontrado.")
-    except ProfesionalInactivo:
-        raise HTTPException(status_code=404, detail="Profesional no encontrado o inactivo.")
-    except ServicioNoEncontrado:
-        raise HTTPException(status_code=404, detail="Servicio no encontrado o inactivo.")
+    except ProfesionalNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Profesional no encontrado.",
+        ) from error
+    except ProfesionalInactivo as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Profesional no encontrado o inactivo.",
+        ) from error
+    except ServicioNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Servicio no encontrado o inactivo.",
+        ) from error
     except ValueError as error:
         mensaje = str(error)
         codigo = 409 if "ya está asignado" in mensaje else 422
-        raise HTTPException(status_code=codigo, detail=mensaje)
+        raise HTTPException(
+            status_code=codigo,
+            detail=mensaje,
+        ) from error

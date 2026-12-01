@@ -1,6 +1,6 @@
 import re
 from decimal import Decimal
-from typing import Annotated, Generic, List, Optional, TypeVar
+from typing import Annotated, Generic, TypeVar
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
@@ -39,9 +39,9 @@ class ClienteCreate(ClienteBase):
 
 
 class ClienteUpdate(BaseModel):
-    nombre: Optional[str] = Field(None, min_length=2, max_length=100)
-    email: Optional[EmailFlexible] = None
-    telefono: Optional[str] = Field(None, min_length=8, max_length=15)
+    nombre: str | None = Field(None, min_length=2, max_length=100)
+    email: EmailFlexible | None = None
+    telefono: str | None = Field(None, min_length=8, max_length=15)
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -78,11 +78,11 @@ class ServicioCitaCreate(BaseModel):
 
 class CitaCreate(BaseModel):
     cliente_id: int = Field(..., gt=0)
-    servicios: List[ServicioCitaCreate] = Field(default_factory=list)
+    servicios: list[ServicioCitaCreate] = Field(default_factory=list)
 
     # Compatibilidad con solicitudes antiguas de un solo servicio.
-    servicio_id: Optional[int] = Field(None, gt=0)
-    profesional_id: Optional[int] = Field(None, gt=0)
+    servicio_id: int | None = Field(None, gt=0)
+    profesional_id: int | None = Field(None, gt=0)
 
     fecha_hora: str
     motivo: str = Field(..., min_length=3, max_length=200)
@@ -117,9 +117,9 @@ class CitaCreate(BaseModel):
 
 
 class CitaUpdate(BaseModel):
-    fecha_hora: Optional[str] = None
-    motivo: Optional[str] = Field(None, min_length=3, max_length=200)
-    estado: Optional[EstadoCita] = None
+    fecha_hora: str | None = None
+    motivo: str | None = Field(None, min_length=3, max_length=200)
+    estado: EstadoCita | None = None
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -149,11 +149,11 @@ class Cita(BaseModel):
     estado: EstadoCita
 
     # Se mantienen para respuestas de citas con un solo servicio.
-    servicio_id: Optional[int] = None
-    profesional_id: Optional[int] = None
+    servicio_id: int | None = None
+    profesional_id: int | None = None
 
     # Una cita puede contener varios servicios.
-    servicios: List[DetalleCitaResponse] = Field(default_factory=list)
+    servicios: list[DetalleCitaResponse] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -163,7 +163,7 @@ T = TypeVar("T")
 
 
 class PaginatedResponse(BaseModel, Generic[T]):
-    items: List[T]
+    items: list[T]
     total: int
     pagina: int
     limite: int
@@ -173,7 +173,7 @@ class PaginatedResponse(BaseModel, Generic[T]):
 # --- SERVICIOS ---
 class ServicioBase(BaseModel):
     nombre: str = Field(..., min_length=2, max_length=100, description="Nombre del servicio (ej. Manicure, Peluquería)")
-    descripcion: Optional[str] = Field(None, max_length=255, description="Descripción breve del servicio")
+    descripcion: str | None = Field(None, max_length=255, description="Descripción breve del servicio")
     duracion_minutos: int = Field(..., gt=0, description="La duración debe ser mayor a 0 minutos")
     precio: Decimal = Field(..., ge=0, description="El precio no puede ser negativo")
 
@@ -195,11 +195,11 @@ class ServicioCreate(ServicioBase):
 
 
 class ServicioUpdate(BaseModel):
-    nombre: Optional[str] = Field(None, min_length=2, max_length=100)
-    descripcion: Optional[str] = Field(None, max_length=255)
-    duracion_minutos: Optional[int] = Field(None, gt=0)
-    precio: Optional[Decimal] = Field(None, ge=0)
-    activo: Optional[bool] = None
+    nombre: str | None = Field(None, min_length=2, max_length=100)
+    descripcion: str | None = Field(None, max_length=255)
+    duracion_minutos: int | None = Field(None, gt=0)
+    precio: Decimal | None = Field(None, ge=0)
+    activo: bool | None = None
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -255,11 +255,11 @@ class ProfesionalCreate(ProfesionalBase):
 
 
 class ProfesionalUpdate(BaseModel):
-    nombre: Optional[str] = Field(None, min_length=2, max_length=100)
-    especialidad: Optional[str] = Field(None, min_length=2, max_length=100)
-    email: Optional[EmailFlexible] = None
-    telefono: Optional[str] = Field(None, min_length=8, max_length=15)
-    activo: Optional[bool] = None
+    nombre: str | None = Field(None, min_length=2, max_length=100)
+    especialidad: str | None = Field(None, min_length=2, max_length=100)
+    email: EmailFlexible | None = None
+    telefono: str | None = Field(None, min_length=8, max_length=15)
+    activo: bool | None = None
 
 
 class Profesional(ProfesionalBase):

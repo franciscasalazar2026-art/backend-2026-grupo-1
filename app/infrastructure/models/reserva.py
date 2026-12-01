@@ -1,10 +1,15 @@
 ﻿from datetime import datetime
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import DateTime, ForeignKey, Integer, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database import Base
+
+if TYPE_CHECKING:
+    from app.infrastructure.models.cita import CitaORM
+    from app.infrastructure.models.cliente import ClienteORM
+    from app.infrastructure.models.detalle_reserva import DetalleReservaORM
 
 
 class ReservaORM(Base):

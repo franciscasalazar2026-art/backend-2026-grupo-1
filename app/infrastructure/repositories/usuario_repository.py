@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from sqlalchemy import select, update
@@ -123,7 +123,7 @@ class UsuarioRepository:
                 TokenRecuperacionUsadoORM(
                     jti=jti,
                     usuario_id=usuario_id,
-                    consumido_en=datetime.now(timezone.utc),
+                    consumido_en=datetime.now(UTC),
                 )
             )
             self.db.execute(

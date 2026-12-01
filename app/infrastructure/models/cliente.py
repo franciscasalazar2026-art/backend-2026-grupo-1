@@ -1,8 +1,12 @@
-﻿from sqlalchemy import Boolean, Integer, String
+﻿from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database import Base
 
+if TYPE_CHECKING:
+    from app.infrastructure.models.reserva import ReservaORM
 
 class ClienteORM(Base):
     __tablename__ = "clientes"

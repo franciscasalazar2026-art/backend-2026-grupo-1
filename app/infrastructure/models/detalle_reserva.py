@@ -1,5 +1,6 @@
 ﻿from datetime import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
@@ -13,6 +14,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database import Base
+
+if TYPE_CHECKING:
+    from app.infrastructure.models.profesional_servicio import ProfesionalServicioORM
+    from app.infrastructure.models.reserva import ReservaORM
 
 
 class DetalleReservaORM(Base):

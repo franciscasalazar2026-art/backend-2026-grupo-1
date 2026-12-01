@@ -1,9 +1,13 @@
 ﻿from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, CheckConstraint, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database import Base
+
+if TYPE_CHECKING:
+    from app.infrastructure.models.profesional_servicio import ProfesionalServicioORM
 
 
 class ServicioORM(Base):

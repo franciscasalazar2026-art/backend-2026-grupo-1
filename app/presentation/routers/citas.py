@@ -91,13 +91,13 @@ def crear_cita(
         raise HTTPException(
             status_code=422,
             detail=str(error),
-        )
+        ) from error
 
     except RuntimeError as error:
         raise HTTPException(
             status_code=409,
             detail=str(error),
-        )
+        ) from error
 
 
 @router.get(
@@ -120,11 +120,11 @@ def obtener_cita(
         resultado = servicio.obtener(cita_id)
         return CitaResponseMapper.a_respuesta(resultado)
 
-    except CitaNoEncontrada:
+    except CitaNoEncontrada as error:
         raise HTTPException(
             status_code=404,
             detail="Cita no encontrada.",
-        )
+        ) from error
 
 
 @router.put(
@@ -153,23 +153,23 @@ def actualizar_cita(
 
         return CitaResponseMapper.a_respuesta(resultado)
 
-    except CitaNoEncontrada:
+    except CitaNoEncontrada as error:
         raise HTTPException(
             status_code=404,
             detail="Cita no encontrada.",
-        )
+        ) from error
 
     except ValueError as error:
         raise HTTPException(
             status_code=422,
             detail=str(error),
-        )
+        ) from error
 
     except RuntimeError as error:
         raise HTTPException(
             status_code=409,
             detail=str(error),
-        )
+        ) from error
 
 
 @router.delete(
@@ -192,14 +192,14 @@ def eliminar_cita(
     try:
         servicio.eliminar(cita_id)
 
-    except CitaNoEncontrada:
+    except CitaNoEncontrada as error:
         raise HTTPException(
             status_code=404,
             detail="Cita no encontrada.",
-        )
+        ) from error
 
     except RuntimeError as error:
         raise HTTPException(
             status_code=409,
             detail=str(error),
-        )
+        ) from error

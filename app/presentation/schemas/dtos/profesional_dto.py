@@ -1,5 +1,4 @@
-﻿from typing import Optional
-
+﻿
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.presentation.schemas.dtos.cliente_dto import EmailFlexible
@@ -29,11 +28,11 @@ class ProfesionalCreate(ProfesionalBase):
 
 
 class ProfesionalUpdate(BaseModel):
-    nombre: Optional[str] = Field(None, min_length=2, max_length=100)
-    especialidad: Optional[str] = Field(None, min_length=2, max_length=100)
-    email: Optional[EmailFlexible] = None
-    telefono: Optional[str] = Field(None, min_length=8, max_length=15)
-    activo: Optional[bool] = None
+    nombre: str | None = Field(None, min_length=2, max_length=100)
+    especialidad: str | None = Field(None, min_length=2, max_length=100)
+    email: EmailFlexible | None = None
+    telefono: str | None = Field(None, min_length=8, max_length=15)
+    activo: bool | None = None
 
     model_config = ConfigDict(
         json_schema_extra={

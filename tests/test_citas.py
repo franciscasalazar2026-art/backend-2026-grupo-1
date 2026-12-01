@@ -15,6 +15,7 @@ from app.infrastructure.models import (
     ServicioORM,
 )
 
+
 @pytest.fixture(autouse=True)
 def autenticar_pruebas_de_citas(admin_client):
     """Ejecuta las pruebas funcionales de agenda con permisos de administrador."""

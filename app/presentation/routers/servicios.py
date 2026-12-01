@@ -1,4 +1,5 @@
-﻿from fastapi import APIRouter, Depends, HTTPException, Query, status
+﻿
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.application.puertos.profesional_repositorio import ConflictoRepositorio
 from app.application.services.servicio_servicio import (
@@ -82,11 +83,11 @@ def crear_servicio(
 ):
     try:
         return servicio.crear(datos.model_dump())
-    except ConflictoRepositorio:
+    except ConflictoRepositorio as error:
         raise HTTPException(
             status_code=409,
             detail="No se pudo registrar el servicio por un conflicto con los datos.",
-        )
+        ) from error
 
 
 @router.get(
@@ -102,8 +103,11 @@ def obtener_servicio(
 ):
     try:
         return servicio.obtener(servicio_id)
-    except ServicioNoEncontrado:
-        raise HTTPException(status_code=404, detail="Servicio no encontrado.")
+    except ServicioNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Servicio no encontrado.",
+        ) from error
 
 
 @router.put(
@@ -129,12 +133,21 @@ def actualizar_servicio(
             servicio_id,
             datos.model_dump(exclude_unset=True),
         )
-    except ServicioNoEncontrado:
-        raise HTTPException(status_code=404, detail="Servicio no encontrado.")
-    except ConflictoRepositorio:
-        raise HTTPException(status_code=409, detail="Error al actualizar el servicio.")
+    except ServicioNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Servicio no encontrado.",
+        ) from error
+    except ConflictoRepositorio as error:
+        raise HTTPException(
+            status_code=409,
+            detail="Error al actualizar el servicio.",
+        ) from error
     except ValueError as error:
-        raise HTTPException(status_code=422, detail=str(error))
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        ) from error
 
 
 @router.delete(
@@ -155,8 +168,11 @@ def eliminar_servicio(
 ):
     try:
         servicio.desactivar(servicio_id)
-    except ServicioNoEncontrado:
-        raise HTTPException(status_code=404, detail="Servicio no encontrado.")
+    except ServicioNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Servicio no encontrado.",
+        ) from error
 
 
 @router.patch(
@@ -177,5 +193,8 @@ def restaurar_servicio(
 ):
     try:
         return servicio.restaurar(servicio_id)
-    except ServicioNoEncontrado:
-        raise HTTPException(status_code=404, detail="Servicio no encontrado.")
+    except ServicioNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Servicio no encontrado.",
+        ) from error

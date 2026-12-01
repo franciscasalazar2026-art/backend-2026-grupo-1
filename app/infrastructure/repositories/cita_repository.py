@@ -1,13 +1,13 @@
 
 from datetime import datetime, timedelta
-from typing import Optional
 
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-
 from sqlalchemy.orm import Session, joinedload
 
+from app.application.puertos.cita_repositorio import CitaRepositorio
 from app.domain.models import EstadoCita
+from app.infrastructure.mappers.cita_mapper import CitaMapper
 from app.infrastructure.models import (
     CitaORM,
     ClienteORM,
@@ -17,8 +17,6 @@ from app.infrastructure.models import (
     ReservaORM,
     ServicioORM,
 )
-from app.infrastructure.mappers.cita_mapper import CitaMapper
-from app.application.puertos.cita_repositorio import CitaRepositorio
 
 
 class CitaRepository(CitaRepositorio):
@@ -96,7 +94,7 @@ class CitaRepository(CitaRepositorio):
         profesional_id,
         inicio,
         fin,
-        excluir_cita_id: Optional[int] = None,
+        excluir_cita_id: int | None = None,
     ):
         consulta = (
             select(DetalleReservaORM, CitaORM)

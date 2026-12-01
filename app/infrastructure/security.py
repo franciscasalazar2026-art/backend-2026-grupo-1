@@ -2,7 +2,7 @@ import hashlib
 import os
 import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import jwt
@@ -10,13 +10,47 @@ from jwt.exceptions import InvalidTokenError
 from pwdlib import PasswordHash
 from pwdlib.hashers.argon2 import Argon2Hasher
 
-JWT_SECRET_KEY = os.getenv(
-    "JWT_SECRET_KEY", "cambia-este-secreto-en-produccion-min-32-chars"
-)
+
+def obtener_secreto_jwt() -> str:
+    secreto = os.getenv("JWT_SECRET_KEY")
+
+    if not secreto:
+        raise RuntimeError(
+            "Falta JWT_SECRET_KEY. Configura una clave segura en el archivo .env."
+        )
+
+    if len(secreto.encode("utf-8")) < 32:
+        raise RuntimeError(
+            "JWT_SECRET_KEY debe contener al menos 32 bytes."
+        )
+
+    return secreto
+
+
+JWT_SECRET_KEY = obtener_secreto_jwt()
+
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15"))
-REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
-RECOVERY_TOKEN_EXPIRE_MINUTES = int(os.getenv("RECOVERY_TOKEN_EXPIRE_MINUTES", "10"))
+
+if JWT_ALGORITHM != "HS256":
+    raise RuntimeError("JWT_ALGORITHM debe ser HS256.")
+
+ACCESS_TOKEN_EXPIRE_MINUTES = int(
+    os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15")
+)
+REFRESH_TOKEN_EXPIRE_DAYS = int(
+    os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7")
+)
+RECOVERY_TOKEN_EXPIRE_MINUTES = int(
+    os.getenv("RECOVERY_TOKEN_EXPIRE_MINUTES", "10")
+)
+
+if min(
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    REFRESH_TOKEN_EXPIRE_DAYS,
+    RECOVERY_TOKEN_EXPIRE_MINUTES,
+) <= 0:
+    raise RuntimeError("Los tiempos de expiración deben ser mayores que cero.")
+
 
 password_hasher = PasswordHash((Argon2Hasher(),))
 
@@ -43,7 +77,7 @@ def create_access_token(
     expires_delta: timedelta | None = None,
 ) -> str:
     # Emite un Access JWT firmado con expiración corta y propósito 'access'
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expire = now + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
     payload: dict[str, Any] = {
         "sub": str(subject),
@@ -63,7 +97,7 @@ def create_recovery_token(
     token_version: int = 1,
 ) -> tuple[str, str, datetime]:
     # Emite un Recovery JWT firmado con expiración corta y propósito 'recovery', devolviendo el token, su jti y fecha de expiración
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expire = now + (expires_delta or timedelta(minutes=RECOVERY_TOKEN_EXPIRE_MINUTES))
     jti = str(uuid.uuid4())
     payload: dict[str, Any] = {
@@ -85,7 +119,7 @@ def decode_and_validate_token(token: str, expected_type: str) -> dict[str, Any]:
             token,
             JWT_SECRET_KEY,
             algorithms=[JWT_ALGORITHM],
-            options={"require": ["exp", "sub", "type"]},
+            options={"require": ["exp", "sub", "type", "iat"]},
         )
     except InvalidTokenError as exc:
         raise ValueError("Token inválido o expirado") from exc
@@ -100,5 +134,5 @@ def generate_opaque_refresh_token() -> tuple[str, str, datetime]:
     # Genera un token de refresco opaco seguro, su hash y fecha de expiración
     raw_token = secrets.token_urlsafe(48)
     hashed = hash_token(raw_token)
-    expires_at = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+    expires_at = datetime.now(UTC) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
     return raw_token, hashed, expires_at

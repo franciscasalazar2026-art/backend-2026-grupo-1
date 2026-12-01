@@ -2,8 +2,8 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from app.domain.models import EstadoCita
 from app.domain.entities.detalle_cita import DetalleCita
+from app.domain.models import EstadoCita
 
 
 @dataclass

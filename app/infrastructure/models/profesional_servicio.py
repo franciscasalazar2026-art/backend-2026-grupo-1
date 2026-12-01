@@ -1,8 +1,14 @@
-﻿from sqlalchemy import ForeignKey, Integer, UniqueConstraint
+﻿from typing import TYPE_CHECKING
+
+from sqlalchemy import ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database import Base
 
+if TYPE_CHECKING:
+    from app.infrastructure.models.detalle_reserva import DetalleReservaORM
+    from app.infrastructure.models.profesional import ProfesionalORM
+    from app.infrastructure.models.servicio import ServicioORM
 
 class ProfesionalServicioORM(Base):
     __tablename__ = "profesional_servicios"

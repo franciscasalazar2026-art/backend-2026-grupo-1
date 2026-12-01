@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.domain.rules.politica_contrasena import validar_politica_contrasena
 from app.infrastructure.models.usuario import UsuarioORM
@@ -52,12 +52,12 @@ class AuthServicio:
 
     def iniciar_sesion(self, email: str, password: str) -> dict:
         usuario = self.repo.obtener_por_email(email)
-        ahora = datetime.now(timezone.utc)
+        ahora = datetime.now(UTC)
 
         if usuario and usuario.bloqueado_hasta:
             bloqueo = usuario.bloqueado_hasta
             if bloqueo.tzinfo is None:
-                bloqueo = bloqueo.replace(tzinfo=timezone.utc)
+                bloqueo = bloqueo.replace(tzinfo=UTC)
             if bloqueo > ahora:
                 raise AuthError(
                     "Cuenta bloqueada temporalmente por múltiples intentos fallidos. Intenta más tarde.",
@@ -120,10 +120,10 @@ class AuthServicio:
                 status_code=401,
             )
 
-        ahora = datetime.now(timezone.utc)
+        ahora = datetime.now(UTC)
         expira = registro.expira_en
         if expira.tzinfo is None:
-            expira = expira.replace(tzinfo=timezone.utc)
+            expira = expira.replace(tzinfo=UTC)
 
         if expira <= ahora:
             self.repo.revocar_refresh_token(registro)

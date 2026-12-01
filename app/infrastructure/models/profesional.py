@@ -1,7 +1,12 @@
-﻿from sqlalchemy import Boolean, Integer, String
+﻿from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database import Base
+
+if TYPE_CHECKING:
+    from app.infrastructure.models.profesional_servicio import ProfesionalServicioORM
 
 
 class ProfesionalORM(Base):

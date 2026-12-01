@@ -2,8 +2,8 @@
 from math import ceil
 
 from app.application.puertos.profesional_repositorio import (
-    ProfesionalRepositorio,
     ConflictoRepositorio,
+    ProfesionalRepositorio,
 )
 
 
@@ -49,10 +49,10 @@ class ServicioProfesional:
     def crear(self, datos: dict):
         try:
             return self.repositorio.crear(datos)
-        except ConflictoRepositorio:
+        except ConflictoRepositorio as error:
             raise ValueError(
                 "El correo del profesional ya está registrado."
-            )
+            ) from error
 
     def obtener(self, profesional_id: int):
         profesional = self.repositorio.obtener(profesional_id)
@@ -73,10 +73,10 @@ class ServicioProfesional:
                 profesional,
                 cambios,
             )
-        except ConflictoRepositorio:
+        except ConflictoRepositorio as error:
             raise ValueError(
                 "No se pudo actualizar el profesional."
-            )
+            ) from error
 
     def desactivar(self, profesional_id: int):
         profesional = self.obtener(profesional_id)
@@ -125,5 +125,5 @@ class ServicioProfesional:
 
             return resultado
 
-        except ConflictoRepositorio:
-            raise ValueError("No se pudo asignar el servicio.")
+        except ConflictoRepositorio as error:
+            raise ValueError("No se pudo asignar el servicio.") from error

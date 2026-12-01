@@ -1,10 +1,6 @@
 
 from typing import Protocol
 
-from app.application.puertos.profesional_repositorio import (
-    ConflictoRepositorio,
-)
-
 
 class ClienteRepositorio(Protocol):
 

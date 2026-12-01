@@ -1,8 +1,13 @@
-﻿from datetime import datetime, timezone
+﻿from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database import Base
+
+if TYPE_CHECKING:
+    from app.infrastructure.models.usuario import UsuarioORM
 
 
 class RefreshTokenORM(Base):
@@ -17,7 +22,7 @@ class RefreshTokenORM(Base):
     revocado: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     expira_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     creado_en: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC)
     )
 
     usuario: Mapped["UsuarioORM"] = relationship("UsuarioORM", back_populates="refresh_tokens")

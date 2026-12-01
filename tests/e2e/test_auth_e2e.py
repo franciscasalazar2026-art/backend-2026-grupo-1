@@ -2,7 +2,7 @@
 
 import json
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import httpx2
@@ -199,7 +199,7 @@ def test_recuperacion_generica_de_un_uso_y_revocacion_de_sesiones(servidor_e2e):
     _estado(restablecer(sesion_anterior["access_token"], password_nueva), 401)
 
     claims = jwt.decode(token, servidor_e2e.jwt_secret, algorithms=["HS256"])
-    claims["exp"] = datetime.now(timezone.utc) - timedelta(minutes=1)
+    claims["exp"] = datetime.now(UTC) - timedelta(minutes=1)
     token_vencido = jwt.encode(claims, servidor_e2e.jwt_secret, algorithm="HS256")
     _estado(restablecer(token_vencido, password_nueva), 401)
     _estado(http.get("/auth/me", headers=acceso_anterior), 200)

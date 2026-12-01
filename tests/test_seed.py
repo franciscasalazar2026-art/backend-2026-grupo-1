@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import func, select
@@ -131,7 +131,7 @@ def test_seed_updates_legacy_demo_emails_preserving_identity_and_security_state(
             activo=False,
             token_version=7,
             intentos_fallidos=3,
-            bloqueado_hasta=datetime.now(timezone.utc) + timedelta(minutes=10),
+            bloqueado_hasta=datetime.now(UTC) + timedelta(minutes=10),
         ),
         UsuarioORM(
             nombre="Nombre modificado del antiguo cliente",

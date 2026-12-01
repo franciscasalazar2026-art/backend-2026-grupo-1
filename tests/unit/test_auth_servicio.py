@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import create_autospec, patch
 
 import pytest
@@ -86,7 +86,7 @@ def test_login_unknown_email_and_incorrect_password_return_same_error(repo, usua
 
 
 def test_login_temporarily_locked_user_cannot_get_tokens(repo, usuario):
-    usuario.bloqueado_hasta = datetime.now(timezone.utc) + timedelta(hours=1)
+    usuario.bloqueado_hasta = datetime.now(UTC) + timedelta(hours=1)
     repo.obtener_por_email.return_value = usuario
 
     with pytest.raises(AuthError) as error:
@@ -99,7 +99,7 @@ def test_login_temporarily_locked_user_cannot_get_tokens(repo, usuario):
 def test_fifth_failed_login_locks_for_fifteen_minutes_and_rejects_correct_password(
     repo, usuario
 ):
-    instant = datetime(2026, 11, 25, 12, 0, tzinfo=timezone.utc)
+    instant = datetime(2026, 11, 25, 12, 0, tzinfo=UTC)
     repo.obtener_por_email.return_value = usuario
     auth = AuthServicio(repo)
 
@@ -129,7 +129,7 @@ def test_fifth_failed_login_locks_for_fifteen_minutes_and_rejects_correct_passwo
 def test_successful_login_after_expired_lock_clears_lock_and_failed_attempts(
     repo, usuario
 ):
-    instant = datetime(2026, 11, 25, 12, 0, tzinfo=timezone.utc)
+    instant = datetime(2026, 11, 25, 12, 0, tzinfo=UTC)
     usuario.intentos_fallidos = 5
     usuario.bloqueado_hasta = instant - timedelta(seconds=1)
     repo.obtener_por_email.return_value = usuario
@@ -147,7 +147,7 @@ def test_successful_login_after_expired_lock_clears_lock_and_failed_attempts(
 
 
 def test_inactive_user_cannot_login_even_with_correct_password(repo, usuario):
-    instant = datetime(2026, 11, 25, 12, 0, tzinfo=timezone.utc)
+    instant = datetime(2026, 11, 25, 12, 0, tzinfo=UTC)
     usuario.activo = False
     repo.obtener_por_email.return_value = usuario
 

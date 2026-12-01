@@ -1,5 +1,5 @@
 ﻿import re
-from typing import Annotated, Optional
+from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
@@ -35,9 +35,9 @@ class ClienteCreate(ClienteBase):
 
 
 class ClienteUpdate(BaseModel):
-    nombre: Optional[str] = Field(None, min_length=2, max_length=100)
-    email: Optional[EmailFlexible] = None
-    telefono: Optional[str] = Field(None, min_length=8, max_length=15)
+    nombre: str | None = Field(None, min_length=2, max_length=100)
+    email: EmailFlexible | None = None
+    telefono: str | None = Field(None, min_length=8, max_length=15)
 
     model_config = ConfigDict(
         json_schema_extra={

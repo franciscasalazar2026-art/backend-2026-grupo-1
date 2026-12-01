@@ -1,6 +1,5 @@
-﻿from decimal import Decimal
-from typing import Optional
-from datetime import date, time
+﻿from datetime import date, time
+from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -16,8 +15,8 @@ class CitaCreate(BaseModel):
     cliente_id: int = Field(..., gt=0, description="ID del cliente que reserva")
     servicios: list[ServicioCitaCreate] = Field(default_factory=list)
 
-    servicio_id: Optional[int] = Field(None, gt=0)
-    profesional_id: Optional[int] = Field(None, gt=0)
+    servicio_id: int | None = Field(None, gt=0)
+    profesional_id: int | None = Field(None, gt=0)
 
     fecha: date = Field(..., description="Fecha de la cita (YYYY-MM-DD)")
     hora: time = Field(..., description="Hora de inicio (HH:MM:SS)")
@@ -54,10 +53,10 @@ class CitaCreate(BaseModel):
 
 
 class CitaUpdate(BaseModel):
-    fecha: Optional[date] = None
-    hora: Optional[time] = None
-    motivo: Optional[str] = Field(None, min_length=3, max_length=200)
-    estado: Optional[EstadoCita] = None
+    fecha: date | None = None
+    hora: time | None = None
+    motivo: str | None = Field(None, min_length=3, max_length=200)
+    estado: EstadoCita | None = None
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -88,8 +87,8 @@ class Cita(BaseModel):
     motivo: str
     estado: EstadoCita
 
-    servicio_id: Optional[int] = None
-    profesional_id: Optional[int] = None
+    servicio_id: int | None = None
+    profesional_id: int | None = None
 
     servicios: list[DetalleCitaResponse] = Field(default_factory=list)
 

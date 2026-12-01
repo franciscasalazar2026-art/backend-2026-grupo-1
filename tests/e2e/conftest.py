@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.infrastructure.models.usuario import UsuarioORM
 from app.infrastructure.security import hash_password
-from tests.support.postgres import postgres_engine as postgres_engine
+from tests.support.postgres import postgres_engine as postgres_engine  # noqa: PLC0414
 
 ROOT = Path(__file__).resolve().parents[2]
 

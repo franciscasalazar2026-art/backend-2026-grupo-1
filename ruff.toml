@@ -1,0 +1,11 @@
+﻿line-length = 88
+
+[lint]
+extend-select = ["B", "PLC"]
+
+[lint.flake8-bugbear]
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "app.presentation.dependencies.require_role",
+]

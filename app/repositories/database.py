@@ -1,5 +1,5 @@
 from app.domain.models import EstadoCita
-from app.schemas.schemas import Cliente, Cita
+from app.schemas.schemas import Cita, Cliente
 
 db_clientes = [
     Cliente(id=1, nombre="Juan Pérez", email="juan.perez@example.com", telefono="912345678", activo=True),

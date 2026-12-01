@@ -16,3 +16,5 @@ venv/
 coverage.xml
 htmlcov/
 pytest-result.xml
+.env.*
+!.env.example

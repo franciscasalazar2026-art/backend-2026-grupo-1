@@ -1,4 +1,4 @@
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 
 import pytest
@@ -52,7 +52,7 @@ def reserva_doble(postgres_session: Session) -> dict:
     return {
         "cliente_id": cliente.id,
         "fecha": date.today() + timedelta(days=4),
-        "hora": time(10, tzinfo=timezone.utc),
+        "hora": time(10, tzinfo=UTC),
         "motivo": "Corte y peinado",
         "servicios": [
             {"profesional_id": profesional.id, "servicio_id": corte.id},

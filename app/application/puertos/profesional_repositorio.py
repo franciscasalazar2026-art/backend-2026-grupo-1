@@ -1,9 +1,8 @@
-
 from typing import Protocol
 
+from app.application.puertos.excepciones import ConflictoRepositorio
 
-class ConflictoRepositorio(Exception):
-    """Error cuando existe un conflicto al guardar información."""
+__all__ = ["ConflictoRepositorio", "ProfesionalRepositorio"]
 
 
 class ProfesionalRepositorio(Protocol):

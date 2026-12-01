@@ -2,47 +2,39 @@
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.infrastructure.database import get_db
-from app.infrastructure.models.usuario import UsuarioORM
-from app.infrastructure.security import decode_and_validate_token
-
-from app.infrastructure.repositories.profesional_repository import (
-    ProfesionalRepository,
+from app.application.services.auth_servicio import (
+    AuthServicio,
 )
-from app.infrastructure.repositories.cliente_repository import (
-    ClienteRepository,
-)
-
-from app.application.services.profesional_servicio import (
-    ServicioProfesional,
+from app.application.services.cita_servicio import (
+    CitaServicio,
 )
 from app.application.services.cliente_servicio import (
     ClienteServicio,
 )
-
-from app.infrastructure.repositories.servicio_repository import (
-    ServicioRepository,
+from app.application.services.profesional_servicio import (
+    ServicioProfesional,
 )
-
 from app.application.services.servicio_servicio import (
     ServicioAplicacion,
 )
-
+from app.infrastructure.database import get_db
+from app.infrastructure.models.usuario import UsuarioORM
 from app.infrastructure.repositories.cita_repository import (
     CitaRepository,
 )
-
-from app.application.services.cita_servicio import (
-    CitaServicio,
+from app.infrastructure.repositories.cliente_repository import (
+    ClienteRepository,
 )
-
+from app.infrastructure.repositories.profesional_repository import (
+    ProfesionalRepository,
+)
+from app.infrastructure.repositories.servicio_repository import (
+    ServicioRepository,
+)
 from app.infrastructure.repositories.usuario_repository import (
     UsuarioRepository,
 )
-
-from app.application.services.auth_servicio import (
-    AuthServicio,
-)
+from app.infrastructure.security import decode_and_validate_token
 
 bearer_scheme = HTTPBearer(auto_error=False)
 

@@ -1,6 +1,6 @@
 import json
 from base64 import urlsafe_b64decode, urlsafe_b64encode
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi import HTTPException
@@ -96,7 +96,7 @@ def test_refresh_token_persists_only_a_hash_and_has_a_future_expiry():
     assert raw != another_raw
     assert raw != hashed
     assert hash_token(raw) == hashed
-    assert expires_at > datetime.now(timezone.utc)
+    assert expires_at > datetime.now(UTC)
 
 
 def test_role_guard_allows_receptionist_for_shared_operation():

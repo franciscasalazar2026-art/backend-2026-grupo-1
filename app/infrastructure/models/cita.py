@@ -1,11 +1,15 @@
 ﻿from datetime import datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, Enum as SQLAlchemyEnum, ForeignKey, Integer, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String
+from sqlalchemy import Enum as SQLAlchemyEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.models import EstadoCita
 from app.infrastructure.database import Base
 
+if TYPE_CHECKING:
+    from app.infrastructure.models.reserva import ReservaORM
 
 class CitaORM(Base):
     __tablename__ = "citas"

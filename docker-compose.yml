@@ -1,4 +1,4 @@
-version: '3.8'
+
 
 services:
   db:
@@ -10,9 +10,10 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: ${DB_NAME:-backend_db}
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
 
   web:
     build: .
@@ -33,6 +34,7 @@ services:
       RECOVERY_TOKEN_EXPIRE_MINUTES: ${RECOVERY_TOKEN_EXPIRE_MINUTES:-10}
     depends_on:
       - db
+
 
 volumes:
   postgres_data:

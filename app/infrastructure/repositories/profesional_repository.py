@@ -1,20 +1,18 @@
 
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
+from app.application.puertos.profesional_repositorio import (
+    ConflictoRepositorio,
+    ProfesionalRepositorio,
+)
+from app.domain.entities.profesional import Profesional
+from app.infrastructure.mappers.profesional_mapper import ProfesionalMapper
 from app.infrastructure.models import (
     ProfesionalORM,
     ProfesionalServicioORM,
     ServicioORM,
 )
-
-from app.application.puertos.profesional_repositorio import (
-    ProfesionalRepositorio,
-    ConflictoRepositorio,
-)
-
-from app.infrastructure.mappers.profesional_mapper import ProfesionalMapper
-from app.domain.entities.profesional import Profesional
 
 
 class ProfesionalRepository(ProfesionalRepositorio):

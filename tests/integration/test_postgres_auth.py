@@ -1,5 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from threading import Barrier
 
 import pytest
@@ -52,7 +52,7 @@ def test_real_refresh_rotation_persists_hash_and_family(auth_service, postgres_e
         new = by_hash[hash_token(renewed["refresh_token"])]
         assert old.familia_id == new.familia_id
         assert old.revocado and not new.revocado
-        assert new.expira_en > datetime.now(timezone.utc)
+        assert new.expira_en > datetime.now(UTC)
 
 
 def test_reusing_refresh_revokes_its_family_only(auth_service, postgres_engine):
@@ -86,7 +86,7 @@ def test_expired_refresh_is_rejected_and_revoked(
     token_hash = hash_token(login["refresh_token"])
     query = select(RefreshTokenORM).where(RefreshTokenORM.token_hash == token_hash)
     persisted = postgres_session.scalars(query).one()
-    persisted.expira_en = datetime.now(timezone.utc) - timedelta(seconds=1)
+    persisted.expira_en = datetime.now(UTC) - timedelta(seconds=1)
     postgres_session.commit()
 
     with pytest.raises(AuthError, match="expirado") as expired:
@@ -220,7 +220,7 @@ def test_login_lock_survives_a_new_database_session(auth_service, postgres_engin
     with Session(postgres_engine) as verification:
         user = verification.scalars(select(UsuarioORM)).one()
         assert user.intentos_fallidos == 5
-        assert user.bloqueado_hasta > datetime.now(timezone.utc)
+        assert user.bloqueado_hasta > datetime.now(UTC)
         assert verification.scalars(select(RefreshTokenORM)).first() is None
 
     # A different request must read and enforce the lock persisted by the failures.

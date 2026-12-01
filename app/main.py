@@ -31,4 +31,3 @@ app.include_router(clientes.router)
 app.include_router(citas.router)
 app.include_router(servicios.router)
 app.include_router(profesionales.router)
-

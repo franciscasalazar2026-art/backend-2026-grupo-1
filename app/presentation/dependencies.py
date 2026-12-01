@@ -25,6 +25,9 @@ from app.infrastructure.repositories.cita_repository import (
 from app.infrastructure.repositories.cliente_repository import (
     ClienteRepository,
 )
+from app.infrastructure.repositories.limite_recuperacion_repository import (
+    LimiteRecuperacionRepository,
+)
 from app.infrastructure.repositories.profesional_repository import (
     ProfesionalRepository,
 )
@@ -66,12 +69,12 @@ def obtener_servicio_cita(
     repositorio = CitaRepository(db)
     return CitaServicio(repositorio)
 
-
 def obtener_servicio_auth(
     db: Session = Depends(get_db),
 ) -> AuthServicio:
     repositorio = UsuarioRepository(db)
-    return AuthServicio(repositorio)
+    limite_repo = LimiteRecuperacionRepository(db)
+    return AuthServicio(repositorio, limite_repo)
 
 
 def get_current_user(

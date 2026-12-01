@@ -1,6 +1,7 @@
 ﻿from app.infrastructure.models.cita import CitaORM
 from app.infrastructure.models.cliente import ClienteORM
 from app.infrastructure.models.detalle_reserva import DetalleReservaORM
+from app.infrastructure.models.limite_recuperacion import LimiteRecuperacionORM
 from app.infrastructure.models.profesional import ProfesionalORM
 from app.infrastructure.models.profesional_servicio import (
     ProfesionalServicioORM,
@@ -15,6 +16,7 @@ __all__ = [
     "CitaORM",
     "ClienteORM",
     "DetalleReservaORM",
+    "LimiteRecuperacionORM",
     "ProfesionalORM",
     "ProfesionalServicioORM",
     "RefreshTokenORM",

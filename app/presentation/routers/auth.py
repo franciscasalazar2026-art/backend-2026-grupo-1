@@ -1,4 +1,5 @@
-﻿from fastapi import APIRouter, Depends, HTTPException, status
+﻿
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.application.services.auth_servicio import AuthError, AuthServicio
 from app.domain.models import UsuarioAutenticado
@@ -110,9 +111,15 @@ def cerrar_sesion(
 )
 def solicitar_recuperacion(
     datos: ForgotPasswordRequest,
+    request: Request,
     servicio: AuthServicio = Depends(obtener_servicio_auth),
 ):
-    resultado = servicio.solicitar_recuperacion(email=datos.email)
+    ip = request.client.host if request.client else "desconocida"
+
+    resultado = servicio.solicitar_recuperacion(
+        email=datos.email,
+        ip=ip,
+    )
     return MensajeResponse(**resultado)
 
 

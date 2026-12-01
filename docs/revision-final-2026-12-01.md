@@ -2,6 +2,8 @@
 
 Responsable de esta revisión: Isidora Valverde.
 
+Se utilizó asistencia de IA para el diagnóstico, los cambios, las pruebas y la documentación. Los resultados indicados proceden de las ejecuciones conservadas.
+
 Se revisaron el estado integrado de `main` (`63c8d78`), los registros de GitHub Actions, *Proyecto_Backend_Entrega_Final.docx (1).pdf* y *Plan de trabajo Backend.pdf*. Los documentos de noviembre y el reporte anterior de Francisca se conservan como antecedentes de sus propios commits.
 
 ## Errores encontrados y correcciones
@@ -48,15 +50,33 @@ Para repetir desde la raíz, con el entorno instalado y `TEST_POSTGRES_URL` conf
 
 También se ejecutó el bloque de preparación del README en una carpeta temporal: generó dos claves independientes, conservó un `.env` existente en una segunda ejecución y produjo una configuración Compose válida. No se modificó un `.env` real del equipo.
 
+## GitHub Actions y bloqueo comprobado
+
+La [ejecución del PR #33](https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/actions/runs/46749075592) terminó en **success** para `76d95fc1508306f58d2b5d26c9695b896081fd09`: ambos trabajos de calidad/pruebas y construcción aprobaron. El entorno Linux con Python 3.12 y PostgreSQL 16 repitió **146 aprobadas, cero fallos, errores u omisiones y 87,08% de cobertura**. El [resumen de CI](evidencias/2026-12-01/isidora/ci/resumen.json), su [JUnit](evidencias/2026-12-01/isidora/ci/junit.xml) y [cobertura](evidencias/2026-12-01/isidora/ci/coverage.xml) se descargaron del artefacto real de Actions.
+
+GitHub ejecuta los PR sobre su referencia de merge. La ejecución identifica el HEAD de la rama y sus reportes corresponden a la combinación evaluada con `main`. En PR se construye la imagen, sin publicarla; la publicación en GHCR ocurre al integrar una revisión aprobada en `main` o una etiqueta.
+
+La comparación con la [ejecución inicial fallida](https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/actions/runs/46745442063) conserva una evidencia real de fallo bloqueante y su corrección. Las cruces de commits anteriores permanecen como historial; la corrección se demuestra mediante la nueva revisión, sin alterar esos resultados.
+
+## Arranque, persistencia y cierre de Docker
+
+La comprobación final utilizó un archivo limpio de `git archive cb6e32ca89210108ccb71d434e323775928ddbd6`, una imagen con esa etiqueta de revisión y un proyecto Compose exclusivo, con PostgreSQL, API y Adminer. Los puertos fueron locales y las claves se generaron fuera del repositorio. No se utilizaron contenedores ni datos del equipo.
+
+El [registro Docker](evidencias/2026-12-01/isidora/docker-runtime.json) conserva la imagen `sha256:2d2c29ce34864544d2dfaba874ef33c344975a9630d391194930bb7a61285e96`, las respuestas HTTP 200 de salud, OpenAPI y Adminer, las doce tablas de una base nueva y la revisión Alembic `f58c122d286f`. Se ejecutó el seeder dos veces: los conteos coincidieron. El seeder recrea sus citas, reservas y detalles de demostración, por lo que no se afirma que sus IDs sean estables entre dos cargas.
+
+Después de la segunda carga se recreó solamente `web`. Los conteos, IDs y revisión Alembic permanecieron idénticos; PostgreSQL, Adminer y el volumen conservaron sus identificadores. Así se comprueba la persistencia al recrear la API, por separado del comportamiento del seeder.
+
+En la primera comprobación se observó que el servidor no terminaba ordenadamente. El comando Docker se corrigió para ejecutar Uvicorn mediante `exec`. La repetición terminó con **código cero en los tres servicios**, en 1,81 segundos, y conserva el resultado en `apagado`. El proyecto de prueba quedó detenido y su volumen se conservó.
+
 ## Estado de los requisitos y pendientes del equipo
 
 | Área | Estado de esta revisión | Trabajo restante |
 | --- | --- | --- |
-| Ruff y formato | Aprobados localmente. | Conservar el resultado de CI de la revisión publicada. |
-| Unitarias, integración y E2E; cobertura mínima | 146 aprobadas, sin omisiones; 87,08%. | Repetir automáticamente en CI al integrar. |
+| Ruff y formato | Aprobados localmente y en GitHub Actions para `76d95fc`. | Mantener los controles al integrar la revisión final. |
+| Unitarias, integración y E2E; cobertura mínima | 146 aprobadas, sin omisiones; 87,08%, tanto en local como en CI. | Repetir automáticamente en CI al integrar. |
 | Recuperación y permisos | Regresiones y E2E aprobados; límite por correo/IP implementado. | Operar el flujo y el canal privado en el entorno de la presentación. |
-| Docker y configuración | Dockerfile y Compose presentes; configuración de copia limpia comprobada. | Vincular la construcción y operación al commit final; las capturas de noviembre siguen siendo históricas. |
-| CI y construcción | Pipeline corregido; la publicación depende de calidad. El fallo real inicial acredita que los errores bloquean la continuación. | Registrar la ejecución verde y la imagen aprobada. |
+| Docker y configuración | Copia limpia comprobada; imagen de `cb6e32c` con migración, tres servicios, persistencia y cierre ordenado verificados. | Enlazar la imagen publicada tras integrar; las capturas de noviembre siguen siendo históricas. |
+| CI y construcción | Calidad y construcción aprobadas en el PR para `76d95fc`. El fallo real inicial acredita el bloqueo. | Confirmar la ejecución de `main` y el digest publicado tras integrar; promover únicamente esa imagen. |
 | Kubero UCT | **Pendiente**. Isidora confirmó que el equipo todavía no termina el despliegue. | URL HTTPS, revisión o digest validado, variables privadas, salud/logs, persistencia y procedimiento de reversión. |
 | Entregas I y II y retroalimentación | Existe registro técnico y matriz de requisitos. | Confirmar las observaciones originales del docente y la correspondencia P1–P7, sin inventar observaciones. |
 | Git del equipo | Aportes de esta revisión organizados en commits temáticos y PR. | Verificar al menos cinco aportes significativos y PR por integrante; crear `v1.0` cuando la versión final esté integrada y validada. |
@@ -69,3 +89,5 @@ La [matriz de rúbrica](matriz-evidencias-rubrica.md) conserva el detalle por cr
 Se conservan presentación, aplicación, dominio e infraestructura. Los mappers de clientes, profesionales y servicios participan en los repositorios activos. Los módulos antiguos `app/schemas/schemas.py` y `app/repositories/database.py` siguen fuera del recorrido HTTP revisado; su baja cobertura no justifica eliminarlos sin confirmar consumidores externos.
 
 Persisten mejoras de diseño: autenticación importa adaptadores concretos de infraestructura, `obtener_servicio` de profesionales devuelve un modelo ORM y algunas reglas de citas permanecen en el repositorio. La excepción común ya se extrajo a `app/application/puertos/excepciones.py` y se retiró `respaldo_capas_citas/`. No se mezcló una refactorización amplia con las correcciones de CI. La [revisión de arquitectura histórica](revision-arquitectura.md) detalla los riesgos y las pruebas necesarias para esos cambios.
+
+Se retiraron del control de versiones nueve archivos compilados `.pyc` que ya estaban cubiertos por `.gitignore`. La limpieza conserva los archivos fuente y evita distribuir cachés de otra versión de Python como parte del código del proyecto.

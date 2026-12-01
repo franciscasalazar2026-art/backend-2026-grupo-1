@@ -1,0 +1,435 @@
+{
+  "fecha_utc": "2026-12-01T21:33:16.239208+00:00",
+  "commit": "cb6e32ca89210108ccb71d434e323775928ddbd6",
+  "proyecto_compose": "backend-auditoria-20261201-cb6e32c",
+  "imagen": "backend-revision-isidora:cb6e32c",
+  "estado": "aprobado",
+  "imagen_id": "sha256:2d2c29ce34864544d2dfaba874ef33c344975a9630d391194930bb7a61285e96",
+  "revision_etiquetada": "cb6e32ca89210108ccb71d434e323775928ddbd6",
+  "puertos_locales": {
+    "db": 50065,
+    "web": 50066,
+    "adminer": 50067
+  },
+  "http_antes": {
+    "salud_http": 200,
+    "salud": {
+      "status": "ok",
+      "version": "1.0.0"
+    },
+    "openapi_http": 200,
+    "openapi_rutas": 19,
+    "adminer_http": 200
+  },
+  "base_vacia_migrada": {
+    "tablas": [
+      "alembic_version",
+      "citas",
+      "clientes",
+      "detalle_reservas",
+      "limites_recuperacion",
+      "profesional_servicios",
+      "profesionales",
+      "refresh_tokens",
+      "reservas",
+      "servicios",
+      "tokens_recuperacion_usados",
+      "usuarios"
+    ],
+    "revision_alembic": "f58c122d286f",
+    "conteos": {
+      "alembic_version": 1,
+      "citas": 0,
+      "clientes": 0,
+      "detalle_reservas": 0,
+      "limites_recuperacion": 0,
+      "profesional_servicios": 0,
+      "profesionales": 0,
+      "refresh_tokens": 0,
+      "reservas": 0,
+      "servicios": 0,
+      "tokens_recuperacion_usados": 0,
+      "usuarios": 0
+    },
+    "ids": {
+      "citas": [],
+      "clientes": [],
+      "detalle_reservas": [],
+      "limites_recuperacion": [],
+      "profesional_servicios": [],
+      "profesionales": [],
+      "refresh_tokens": [],
+      "reservas": [],
+      "servicios": [],
+      "tokens_recuperacion_usados": [],
+      "usuarios": []
+    }
+  },
+  "seeder": {
+    "ejecuciones": 2,
+    "primera": {
+      "tablas": [
+        "alembic_version",
+        "citas",
+        "clientes",
+        "detalle_reservas",
+        "limites_recuperacion",
+        "profesional_servicios",
+        "profesionales",
+        "refresh_tokens",
+        "reservas",
+        "servicios",
+        "tokens_recuperacion_usados",
+        "usuarios"
+      ],
+      "revision_alembic": "f58c122d286f",
+      "conteos": {
+        "alembic_version": 1,
+        "citas": 3,
+        "clientes": 2,
+        "detalle_reservas": 3,
+        "limites_recuperacion": 0,
+        "profesional_servicios": 2,
+        "profesionales": 2,
+        "refresh_tokens": 0,
+        "reservas": 3,
+        "servicios": 2,
+        "tokens_recuperacion_usados": 0,
+        "usuarios": 2
+      },
+      "ids": {
+        "citas": [
+          1,
+          2,
+          3
+        ],
+        "clientes": [
+          1,
+          2
+        ],
+        "detalle_reservas": [
+          1,
+          2,
+          3
+        ],
+        "limites_recuperacion": [],
+        "profesional_servicios": [
+          1,
+          2
+        ],
+        "profesionales": [
+          1,
+          2
+        ],
+        "refresh_tokens": [],
+        "reservas": [
+          1,
+          2,
+          3
+        ],
+        "servicios": [
+          1,
+          2
+        ],
+        "tokens_recuperacion_usados": [],
+        "usuarios": [
+          1,
+          2
+        ]
+      }
+    },
+    "segunda": {
+      "tablas": [
+        "alembic_version",
+        "citas",
+        "clientes",
+        "detalle_reservas",
+        "limites_recuperacion",
+        "profesional_servicios",
+        "profesionales",
+        "refresh_tokens",
+        "reservas",
+        "servicios",
+        "tokens_recuperacion_usados",
+        "usuarios"
+      ],
+      "revision_alembic": "f58c122d286f",
+      "conteos": {
+        "alembic_version": 1,
+        "citas": 3,
+        "clientes": 2,
+        "detalle_reservas": 3,
+        "limites_recuperacion": 0,
+        "profesional_servicios": 2,
+        "profesionales": 2,
+        "refresh_tokens": 0,
+        "reservas": 3,
+        "servicios": 2,
+        "tokens_recuperacion_usados": 0,
+        "usuarios": 2
+      },
+      "ids": {
+        "citas": [
+          4,
+          5,
+          6
+        ],
+        "clientes": [
+          1,
+          2
+        ],
+        "detalle_reservas": [
+          4,
+          5,
+          6
+        ],
+        "limites_recuperacion": [],
+        "profesional_servicios": [
+          1,
+          2
+        ],
+        "profesionales": [
+          1,
+          2
+        ],
+        "refresh_tokens": [],
+        "reservas": [
+          4,
+          5,
+          6
+        ],
+        "servicios": [
+          1,
+          2
+        ],
+        "tokens_recuperacion_usados": [],
+        "usuarios": [
+          1,
+          2
+        ]
+      }
+    },
+    "conteos_repetibles": true,
+    "ids_iguales_entre_seed": false
+  },
+  "antes_recrear_web": {
+    "base": {
+      "tablas": [
+        "alembic_version",
+        "citas",
+        "clientes",
+        "detalle_reservas",
+        "limites_recuperacion",
+        "profesional_servicios",
+        "profesionales",
+        "refresh_tokens",
+        "reservas",
+        "servicios",
+        "tokens_recuperacion_usados",
+        "usuarios"
+      ],
+      "revision_alembic": "f58c122d286f",
+      "conteos": {
+        "alembic_version": 1,
+        "citas": 3,
+        "clientes": 2,
+        "detalle_reservas": 3,
+        "limites_recuperacion": 0,
+        "profesional_servicios": 2,
+        "profesionales": 2,
+        "refresh_tokens": 0,
+        "reservas": 3,
+        "servicios": 2,
+        "tokens_recuperacion_usados": 0,
+        "usuarios": 2
+      },
+      "ids": {
+        "citas": [
+          4,
+          5,
+          6
+        ],
+        "clientes": [
+          1,
+          2
+        ],
+        "detalle_reservas": [
+          4,
+          5,
+          6
+        ],
+        "limites_recuperacion": [],
+        "profesional_servicios": [
+          1,
+          2
+        ],
+        "profesionales": [
+          1,
+          2
+        ],
+        "refresh_tokens": [],
+        "reservas": [
+          4,
+          5,
+          6
+        ],
+        "servicios": [
+          1,
+          2
+        ],
+        "tokens_recuperacion_usados": [],
+        "usuarios": [
+          1,
+          2
+        ]
+      }
+    },
+    "contenedores": {
+      "db": {
+        "id": "d62598d78a9eb0736f1922beb172e323dd5e82a4e1987809c7d4ae2f982aeea9",
+        "estado": "running",
+        "volumenes": [
+          "backend-auditoria-20261201-cb6e32c_postgres_data"
+        ],
+        "salud": "healthy"
+      },
+      "web": {
+        "id": "4411abac3d7c5348dd961ffb3cd527f166a4f1f26c0f8c1441abc0e77fe9932e",
+        "estado": "running"
+      },
+      "adminer": {
+        "id": "adfc352e7ce11c5b34fd93bc5ea8a26fa754f6495dd1d798f8223016d62991ea",
+        "estado": "running"
+      }
+    }
+  },
+  "http_despues": {
+    "salud_http": 200,
+    "salud": {
+      "status": "ok",
+      "version": "1.0.0"
+    },
+    "openapi_http": 200,
+    "openapi_rutas": 19,
+    "adminer_http": 200
+  },
+  "despues_recrear_web": {
+    "base": {
+      "tablas": [
+        "alembic_version",
+        "citas",
+        "clientes",
+        "detalle_reservas",
+        "limites_recuperacion",
+        "profesional_servicios",
+        "profesionales",
+        "refresh_tokens",
+        "reservas",
+        "servicios",
+        "tokens_recuperacion_usados",
+        "usuarios"
+      ],
+      "revision_alembic": "f58c122d286f",
+      "conteos": {
+        "alembic_version": 1,
+        "citas": 3,
+        "clientes": 2,
+        "detalle_reservas": 3,
+        "limites_recuperacion": 0,
+        "profesional_servicios": 2,
+        "profesionales": 2,
+        "refresh_tokens": 0,
+        "reservas": 3,
+        "servicios": 2,
+        "tokens_recuperacion_usados": 0,
+        "usuarios": 2
+      },
+      "ids": {
+        "citas": [
+          4,
+          5,
+          6
+        ],
+        "clientes": [
+          1,
+          2
+        ],
+        "detalle_reservas": [
+          4,
+          5,
+          6
+        ],
+        "limites_recuperacion": [],
+        "profesional_servicios": [
+          1,
+          2
+        ],
+        "profesionales": [
+          1,
+          2
+        ],
+        "refresh_tokens": [],
+        "reservas": [
+          4,
+          5,
+          6
+        ],
+        "servicios": [
+          1,
+          2
+        ],
+        "tokens_recuperacion_usados": [],
+        "usuarios": [
+          1,
+          2
+        ]
+      }
+    },
+    "contenedores": {
+      "db": {
+        "id": "d62598d78a9eb0736f1922beb172e323dd5e82a4e1987809c7d4ae2f982aeea9",
+        "estado": "running",
+        "volumenes": [
+          "backend-auditoria-20261201-cb6e32c_postgres_data"
+        ],
+        "salud": "healthy"
+      },
+      "web": {
+        "id": "6cbd8d640c70640487ea3921613682d587ce875fe244075d75df8f6003a9ed0f",
+        "estado": "running"
+      },
+      "adminer": {
+        "id": "adfc352e7ce11c5b34fd93bc5ea8a26fa754f6495dd1d798f8223016d62991ea",
+        "estado": "running"
+      }
+    }
+  },
+  "persistencia": {
+    "base_conteos_ids_revision_iguales": true,
+    "web_recreada": true,
+    "db_sin_recrear": true,
+    "adminer_sin_recrear": true,
+    "volumen_db_conservado": true
+  },
+  "apagado": {
+    "duracion_segundos": 1.81,
+    "servicios": {
+      "web": {
+        "estado": "exited",
+        "exit_code": 0
+      },
+      "db": {
+        "estado": "exited",
+        "exit_code": 0
+      },
+      "adminer": {
+        "estado": "exited",
+        "exit_code": 0
+      }
+    }
+  },
+  "apagado_gracioso_web": true,
+  "proyecto_propio_detenido": true,
+  "volumen_conservado": true,
+  "duracion_segundos": 27.38
+}

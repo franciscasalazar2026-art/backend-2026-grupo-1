@@ -28,6 +28,7 @@ API REST con FastAPI y SQLAlchemy para administrar clientes, servicios, profesio
 - El modelo conceptual y relacional se describe en [`docs/diagrama-entidades.md`](docs/diagrama-entidades.md).
 - La revisión de imports, módulos legados y mappers está en [`docs/revision-arquitectura.md`](docs/revision-arquitectura.md).
 - El [cierre del 1 de diciembre](docs/revision-final-2026-12-01.md) reúne las comprobaciones y pendientes de esta revisión. Los informes anteriores se conservan con su fecha y commit.
+- La revisión de `76d95fc` aprobó **146 pruebas y 87,08% de cobertura**, Ruff, formato y construcción Docker en [GitHub Actions](https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/actions/runs/46749075592). El cierre conserva los reportes y distingue ese resultado de los pendientes de Kubero.
 - La comprobación del plan asignado a Isidora está en [`docs/cierre-isidora.md`](docs/cierre-isidora.md). Las [107 pruebas y 87,44% del 25 de noviembre](docs/evidencias/2026-11-25/README.md) corresponden a `256c6bb`; las [136 pruebas y 87,38% registradas el 1 de diciembre](docs/evidencias/2026-12-01/francisca/README.md) corresponden a `7553a96`. Ninguna de esas mediciones acredita por sí sola los cambios posteriores.
 - Las [capturas y comprobación Docker del 26 de noviembre](docs/evidencias/2026-11-26/README.md) muestran Swagger, salud, contenedores, PostgreSQL y persistencia de esa misma revisión en un entorno complementario.
 

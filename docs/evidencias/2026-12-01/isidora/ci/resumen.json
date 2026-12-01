@@ -1,0 +1,30 @@
+{
+  "run_id": 46749075592,
+  "url": "https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/actions/runs/46749075592",
+  "head_sha": "76d95fc1508306f58d2b5d26c9695b896081fd09",
+  "evento": "pull_request",
+  "estado": "completed",
+  "resultado": "success",
+  "total": 146,
+  "fallos": 0,
+  "errores": 0,
+  "omitidas": 0,
+  "cobertura_porcentaje": 87.08,
+  "lineas_cubiertas": 1544,
+  "lineas_ejecutables": 1773,
+  "jobs": [
+    {
+      "id": 143006847253,
+      "nombre": "Linter, Formateador y Pruebas (Unit, Integration, E2E)",
+      "resultado": "success",
+      "url": "https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/actions/runs/46749075592/job/143006847253"
+    },
+    {
+      "id": 143007687017,
+      "nombre": "Construir imagen Docker y publicar revisiones aprobadas",
+      "resultado": "success",
+      "url": "https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/actions/runs/46749075592/job/143007687017"
+    }
+  ],
+  "nota": "PR ejecutado sobre referencia de merge de GitHub; sin publicación de imagen desde PR."
+}

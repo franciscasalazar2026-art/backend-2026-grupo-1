@@ -2,6 +2,12 @@
 
 Los resultados de esta revisión y sus pendientes se consolidan en [docs/revision-final-2026-12-01.md](docs/revision-final-2026-12-01.md). Las mediciones conservadas más abajo identifican su fecha y commit; no deben presentarse como resultados de cambios posteriores.
 
+## Resultado del cierre de esta revisión
+
+**146 aprobadas, cero fallos, errores u omisiones y 87,08% de cobertura.** La ejecución local usó Python 3.12.10 y PostgreSQL 18; [GitHub Actions](https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/actions/runs/46749075592) repitió el resultado con PostgreSQL 16 para `76d95fc` y construyó la imagen del PR. Ambas ejecuciones usaron las dependencias fijadas y `-W error`.
+
+Distribución: 28 unitarias, 91 regresiones/contratos HTTP aislados o SQLite, 23 integraciones PostgreSQL y cuatro E2E HTTP real. Los [reportes locales](docs/evidencias/2026-12-01/isidora/resumen.json) y los [reportes descargados de CI](docs/evidencias/2026-12-01/isidora/ci/resumen.json) identifican el alcance y los resultados. Ruff 0.17.6 y la comprobación de formato también aprobaron.
+
 ## Preparación
 
 Con Python 3.12, versión de CI y Docker, crea el entorno e instala las dependencias desde la raíz. La base de pruebas puede correr en una instalación local de PostgreSQL o en un contenedor.

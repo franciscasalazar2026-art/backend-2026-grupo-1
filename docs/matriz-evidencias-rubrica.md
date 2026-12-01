@@ -4,6 +4,8 @@
 
 Esta matriz conserva el diagnóstico histórico del 26 de noviembre. Los estados y métricas de esas secciones corresponden al commit que señalan, no al código posterior. El [cierre de revisión actual](revision-final-2026-12-01.md) reúne las nuevas comprobaciones, sus comandos, resultados y enlaces de CI.
 
+**Resultado nuevo comprobado:** [GitHub Actions del PR #33](https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/actions/runs/46749075592) aprobó Ruff, formato, las **146 pruebas sin omisiones**, cobertura de **87,08%** y construcción Docker para `76d95fc`. Los [reportes descargados de CI](evidencias/2026-12-01/isidora/ci/resumen.json) complementan la [ejecución local](evidencias/2026-12-01/isidora/resumen.json). Kubero continúa pendiente; el equipo confirmó que aún no termina ese despliegue.
+
 Al iniciar esta revisión, `main` apuntaba a `63c8d78` y el check de calidad estaba fallando. Hay un pipeline versionado, pero su existencia no acredita una ejecución verde. Las correcciones y su resultado deben comprobarse sobre el nuevo SHA; este documento no sustituye los registros de GitHub Actions.
 
 | Criterio | Estado comprobable en el código al iniciar la revisión | Evidencia o cierre que falta |

@@ -54,7 +54,7 @@ def test_openapi_documents_routes_parameters_models_and_status_codes(client):
         ("/citas/{cita_id}", "put"),
         ("/citas/{cita_id}", "delete"),
     )
-    )
+    
     for path, method in bearer_operations:
         assert {"HTTPBearer": []} in paths[path][method]["security"]
 

@@ -104,8 +104,14 @@ def test_profesional_duplicate_email_is_rejected_on_create_and_update(admin_clie
         ("POST", "/servicios", {"servicio_id": 1}),
     ],
 )
-def test_missing_professional_returns_not_found(client, method, suffix, body):
-    response = client.request(method, f"/profesionales/98765{suffix}", json=body)
+def test_missing_professional_returns_not_found(
+    admin_client, method, suffix, body
+):
+    response = admin_client.request(
+        method,
+        f"/profesionales/98765{suffix}",
+        json=body,
+    )
 
     assert response.status_code == 404, response.text
 

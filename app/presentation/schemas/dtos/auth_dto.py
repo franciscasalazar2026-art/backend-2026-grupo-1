@@ -51,4 +51,9 @@ class LoginResponse(TokenResponse):
 
 class MensajeResponse(BaseModel):
     mensaje: str
+
+
+class RecuperacionResponse(MensajeResponse):
+    """El token opcional se usa solo en el modo de desarrollo explícito."""
+
     debug_token: str | None = None

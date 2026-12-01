@@ -1,0 +1,32 @@
+{
+  "fecha_local": "2026-12-01T18:24:39.780246-03:00",
+  "commit_codigo": "7cd8de2753b75fd52d7377505750bfe75d8fd083",
+  "python": "3.12.10",
+  "dependencias": {
+    "fastapi": "0.162.0",
+    "starlette": "1.10.0",
+    "SQLAlchemy": "2.1.6",
+    "pytest": "9.2.0",
+    "ruff": "0.17.6"
+  },
+  "base_datos": "PostgreSQL 18 local; esquemas desechables con migraciones Alembic",
+  "total": 146,
+  "aprobadas": 146,
+  "fallos": 0,
+  "errores": 0,
+  "omitidas": 0,
+  "duracion_segundos": 64.438,
+  "por_nivel": {
+    "unitarias": 28,
+    "integracion_postgresql": 23,
+    "e2e_http": 4,
+    "regresiones_http_sqlite": 91
+  },
+  "lineas_cubiertas": 1544,
+  "lineas_ejecutables": 1773,
+  "cobertura_porcentaje": 87.08,
+  "comando": "python -m pytest -q -W error --cov=app --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=85 --junitxml=junit.xml",
+  "ruff_check": 0,
+  "ruff_format": 0,
+  "codigo_salida": 0
+}

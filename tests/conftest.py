@@ -14,6 +14,13 @@ for key, value in {
 }.items():
     os.environ.setdefault(key, value)
 
+# El entorno de prueba no depende de secretos ni flags de una sesión local.
+os.environ["RECOVERY_RATE_LIMIT_SECRET"] = (
+    "test-only-recovery-hmac-secret-not-for-production-2026"
+)
+os.environ["APP_ENV"] = "testing"
+os.environ["RECOVERY_TOKEN_RETURN_IN_RESPONSE"] = "false"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event

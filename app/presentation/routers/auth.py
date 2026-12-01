@@ -9,6 +9,7 @@ from app.presentation.schemas.dtos.auth_dto import (
     LoginResponse,
     LogoutRequest,
     MensajeResponse,
+    RecuperacionResponse,
     RefreshRequest,
     RegistroUsuarioRequest,
     ResetPasswordRequest,
@@ -104,7 +105,8 @@ def cerrar_sesion(
 
 @router.post(
     "/forgot-password",
-    response_model=MensajeResponse,
+    response_model=RecuperacionResponse,
+    response_model_exclude_none=True,
     summary="Solicitar enlace/token de recuperación de contraseña",
     description="Responde con el mismo mensaje exista o no la cuenta. El token se entrega por el canal configurado.",
 )
@@ -119,7 +121,7 @@ def solicitar_recuperacion(
         email=datos.email,
         ip=ip,
     )
-    return MensajeResponse(**resultado)
+    return RecuperacionResponse(**resultado)
 
 
 @router.post(

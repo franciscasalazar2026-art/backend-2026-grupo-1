@@ -6,6 +6,9 @@ import pytest
 from app.application.services import auth_servicio
 from app.application.services.auth_servicio import AuthError, AuthServicio
 from app.infrastructure.models.usuario import UsuarioORM
+from app.infrastructure.repositories.limite_recuperacion_repository import (
+    LimiteRecuperacionRepository,
+)
 from app.infrastructure.repositories.usuario_repository import UsuarioRepository
 from app.infrastructure.security import (
     create_access_token,
@@ -186,3 +189,45 @@ def test_reset_rejects_access_token_before_querying_user(repo, usuario):
 
     assert error.value.status_code == 401
     repo.consumir_recuperacion.assert_not_called()
+
+
+def test_recuperacion_limitada_no_consulta_cuenta_ni_envia_token(repo):
+    limites = create_autospec(
+        LimiteRecuperacionRepository, instance=True, spec_set=True
+    )
+    limites.registrar_intento.side_effect = [False, True]
+    servicio = AuthServicio(repo, limites)
+
+    with patch.object(auth_servicio, "deliver_recovery_token") as entregar:
+        respuesta = servicio.solicitar_recuperacion("cuenta@example.com", "127.0.0.1")
+
+    assert set(respuesta) == {"mensaje"}
+    repo.obtener_por_email.assert_not_called()
+    entregar.assert_not_called()
+    assert limites.registrar_intento.call_count == 2
+    llamadas = [llamada.kwargs for llamada in limites.registrar_intento.call_args_list]
+    assert [llamada["tipo"] for llamada in llamadas] == ["correo", "ip"]
+    assert [llamada["limite"] for llamada in llamadas] == [5, 20]
+    assert all(llamada["ventana_minutos"] == 15 for llamada in llamadas)
+    assert len({llamada["identificador_hash"] for llamada in llamadas}) == 2
+    assert "cuenta@example.com" not in str(llamadas)
+    assert "127.0.0.1" not in str(llamadas)
+
+
+@pytest.mark.parametrize("secreto", [None, "", "corto"])
+def test_recuperacion_exige_secreto_hmac_configurado(repo, monkeypatch, secreto):
+    if secreto is None:
+        monkeypatch.delenv("RECOVERY_RATE_LIMIT_SECRET", raising=False)
+    else:
+        monkeypatch.setenv("RECOVERY_RATE_LIMIT_SECRET", secreto)
+    limites = create_autospec(
+        LimiteRecuperacionRepository, instance=True, spec_set=True
+    )
+
+    with pytest.raises(RuntimeError, match="al menos 32 bytes"):
+        AuthServicio(repo, limites).solicitar_recuperacion(
+            "cuenta@example.com", "127.0.0.1"
+        )
+
+    limites.registrar_intento.assert_not_called()
+    repo.obtener_por_email.assert_not_called()

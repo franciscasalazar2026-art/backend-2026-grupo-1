@@ -27,11 +27,11 @@ def test_openapi_documents_routes_parameters_models_and_status_codes(client):
         ("/servicios/{servicio_id}", "put"): {"200", "401", "403", "404", "409", "422"},
         ("/servicios/{servicio_id}", "delete"): {"204", "401", "403", "404"},
         ("/servicios/{servicio_id}/restaurar", "patch"): {"200", "401", "403", "404"},
-        ("/citas", "get"): {"200"},
-        ("/citas", "post"): {"201", "409", "422"},
-        ("/citas/{cita_id}", "get"): {"200", "404"},
-        ("/citas/{cita_id}", "put"): {"200", "404", "409", "422"},
-        ("/citas/{cita_id}", "delete"): {"204", "404", "409"},
+        ("/citas", "get"): {"200", "401", "403"},
+        ("/citas", "post"): {"201", "401", "403", "409", "422"},
+        ("/citas/{cita_id}", "get"): {"200", "401", "403", "404"},
+        ("/citas/{cita_id}", "put"): {"200", "401", "403", "404", "409", "422"},
+        ("/citas/{cita_id}", "delete"): {"204", "401", "403", "404", "409"},
     }
 
     missing_statuses = {
@@ -48,6 +48,12 @@ def test_openapi_documents_routes_parameters_models_and_status_codes(client):
         ("/clientes", "get"),
         ("/clientes", "post"),
         ("/servicios", "post"),
+        ("/citas", "get"),
+        ("/citas", "post"),
+        ("/citas/{cita_id}", "get"),
+        ("/citas/{cita_id}", "put"),
+        ("/citas/{cita_id}", "delete"),
+    )
     )
     for path, method in bearer_operations:
         assert {"HTTPBearer": []} in paths[path][method]["security"]

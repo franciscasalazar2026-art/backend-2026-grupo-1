@@ -85,6 +85,9 @@ def servidor_e2e(postgres_engine, tmp_path) -> Iterator[ServidorE2E]:
             "REFRESH_TOKEN_EXPIRE_DAYS": "7",
             "RECOVERY_TOKEN_EXPIRE_MINUTES": "10",
             "RECOVERY_MAIL_DIR": correo,
+            "RECOVERY_RATE_LIMIT_SECRET": secrets.token_hex(32),
+            "APP_ENV": "testing",
+            "RECOVERY_TOKEN_RETURN_IN_RESPONSE": "false",
             "PYTHONIOENCODING": "utf-8",
         }
         with log.open("wb") as salida:

@@ -1,4 +1,3 @@
-
 import hashlib
 import hmac
 import os
@@ -124,9 +123,7 @@ class AuthServicio:
             token_version=usuario.token_version,
         )
 
-        raw_refresh, refresh_hash, refresh_exp = (
-            generate_opaque_refresh_token()
-        )
+        raw_refresh, refresh_hash, refresh_exp = generate_opaque_refresh_token()
 
         familia_id = str(uuid.uuid4())
 
@@ -151,9 +148,7 @@ class AuthServicio:
     def renovar_tokens(self, raw_refresh_token: str) -> dict:
         token_hashed = hash_token(raw_refresh_token)
 
-        nuevo_raw, nuevo_hash, nueva_exp = (
-            generate_opaque_refresh_token()
-        )
+        nuevo_raw, nuevo_hash, nueva_exp = generate_opaque_refresh_token()
 
         (
             resultado,
@@ -174,8 +169,7 @@ class AuthServicio:
 
         if resultado == "reutilizado":
             raise AuthError(
-                "Reutilización de token detectada. "
-                "Sesión revocada por seguridad.",
+                "Reutilización de token detectada. Sesión revocada por seguridad.",
                 status_code=401,
             )
 
@@ -234,8 +228,7 @@ class AuthServicio:
 
         if not secreto or len(secreto.encode()) < 32:
             raise RuntimeError(
-                "RECOVERY_RATE_LIMIT_SECRET debe contener "
-                "al menos 32 bytes."
+                "RECOVERY_RATE_LIMIT_SECRET debe contener al menos 32 bytes."
             )
 
         mensaje = f"{tipo}:{identificador}".encode()
@@ -257,8 +250,7 @@ class AuthServicio:
     ) -> bool:
         if self.limite_repo is None:
             raise RuntimeError(
-                "El repositorio de límites de recuperación "
-                "no está configurado."
+                "El repositorio de límites de recuperación no está configurado."
             )
 
         email_normalizado = email.strip().lower()
@@ -376,11 +368,7 @@ class AuthServicio:
                 status_code=401,
             ) from exc
 
-        if (
-            usuario_id <= 0
-            or type(version) is not int
-            or version <= 0
-        ):
+        if usuario_id <= 0 or type(version) is not int or version <= 0:
             raise AuthError(
                 "Token de recuperación malformado.",
                 status_code=401,

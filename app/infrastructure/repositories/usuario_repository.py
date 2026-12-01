@@ -88,8 +88,6 @@ class UsuarioRepository:
         )
         self.db.commit()
 
-    
-    
     def rotar_refresh_token(
         self,
         token_hash_actual: str,
@@ -116,9 +114,7 @@ class UsuarioRepository:
             if registro.revocado:
                 self.db.execute(
                     update(RefreshTokenORM)
-                    .where(
-                        RefreshTokenORM.familia_id == registro.familia_id
-                    )
+                    .where(RefreshTokenORM.familia_id == registro.familia_id)
                     .values(revocado=True)
                 )
                 self.db.commit()
@@ -169,8 +165,6 @@ class UsuarioRepository:
         except Exception:
             self.db.rollback()
             raise
-
-
 
     def jti_ya_consumido(self, jti: str) -> bool:
         existe = (

@@ -20,24 +20,24 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres_test_password
-          POSTGRES_DB: backend_test
+          POSTGRES_USER: backend_tests
+          POSTGRES_PASSWORD: backend_tests
+          POSTGRES_DB: backend_tests
         ports:
           - 5432:5432
         options: >-
-          --health-cmd="pg_isready -U postgres"
+          --health-cmd="pg_isready -U backend_tests -d backend_tests"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=5
 
     env:
-      DB_HOST: localhost
+      DB_HOST: 127.0.0.1
       DB_PORT: "5432"
-      DB_NAME: backend_test
-      DB_USER: postgres
-      DB_PASSWORD: postgres_test_password
-      TEST_POSTGRES_URL: postgresql+psycopg://postgres:postgres_test_password@localhost:5432/backend_test
+      DB_NAME: backend_tests
+      DB_USER: backend_tests
+      DB_PASSWORD: backend_tests
+      TEST_POSTGRES_URL: postgresql+psycopg://backend_tests:backend_tests@127.0.0.1:5432/backend_tests
       JWT_SECRET_KEY: clave_secreta_de_pruebas_ci_con_mas_de_32_caracteres_2026
       RECOVERY_RATE_LIMIT_SECRET: secreto_hmac_de_pruebas_ci_con_mas_de_64_caracteres_2026_1234567890
       RECOVERY_MAIL_DIR: /tmp/recovery_mail_ci

@@ -1,10 +1,9 @@
 
-
 services:
   db:
     image: postgres:15-alpine
     container_name: postgres_db
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
@@ -13,12 +12,21 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
   web:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: fastapi_app
-    restart: always
+    restart: unless-stopped
     ports:
       - "8000:8000"
     environment:
@@ -27,14 +35,29 @@ services:
       DB_NAME: ${DB_NAME:-backend_db}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
+
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Debes configurar JWT_SECRET_KEY en .env}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-15}
       REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
       RECOVERY_TOKEN_EXPIRE_MINUTES: ${RECOVERY_TOKEN_EXPIRE_MINUTES:-10}
-    depends_on:
-      - db
+      RECOVERY_RATE_LIMIT_SECRET: ${RECOVERY_RATE_LIMIT_SECRET:?Debes configurar RECOVERY_RATE_LIMIT_SECRET en .env}
 
+    depends_on:
+      db:
+        condition: service_healthy
+
+  adminer:
+    image: adminer:latest
+    container_name: backend_adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   postgres_data:

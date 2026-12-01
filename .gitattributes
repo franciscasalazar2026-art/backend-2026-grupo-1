@@ -3,3 +3,5 @@ docs/evidencias/**/junit.xml text eol=lf
 docs/evidencias/**/coverage.xml text eol=lf
 docs/evidencias/**/pytest.txt text eol=lf
 docs/evidencias/**/resumen.json text eol=lf
+# Keep shell scripts compatible with Linux containers.
+*.sh text eol=lf

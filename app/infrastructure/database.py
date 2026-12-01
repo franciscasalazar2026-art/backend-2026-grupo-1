@@ -10,22 +10,32 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 ROOT_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT_DIR / ".env")
 
-required = ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD")
-missing = [key for key in required if not os.getenv(key)]
+raw_database_url = os.getenv("DATABASE_URL")
 
-if missing:
-    raise RuntimeError(
-        "Faltan variables de entorno en .env: " + ", ".join(missing)
+if raw_database_url:
+    if raw_database_url.startswith("postgresql://"):
+        DATABASE_URL = raw_database_url.replace(
+            "postgresql://", "postgresql+psycopg2://", 1
+        )
+    else:
+        DATABASE_URL = raw_database_url
+else:
+    required = ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD")
+    missing = [key for key in required if not os.getenv(key)]
+
+    if missing:
+        raise RuntimeError(
+            "Faltan variables de entorno en .env: " + ", ".join(missing)
+        )
+
+    DATABASE_URL = URL.create(
+        drivername="postgresql+psycopg2",
+        username=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        host=os.environ["DB_HOST"],
+        port=int(os.environ["DB_PORT"]),
+        database=os.environ["DB_NAME"],
     )
-
-DATABASE_URL = URL.create(
-    drivername="postgresql+psycopg2",
-    username=os.environ["DB_USER"],
-    password=os.environ["DB_PASSWORD"],
-    host=os.environ["DB_HOST"],
-    port=int(os.environ["DB_PORT"]),
-    database=os.environ["DB_NAME"],
-)
 
 engine = create_engine(
     DATABASE_URL,

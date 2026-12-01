@@ -30,6 +30,7 @@ services:
     ports:
       - "8000:8000"
     environment:
+      APP_ENV: ${APP_ENV:-production}
       DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: ${DB_NAME:-backend_db}
@@ -42,6 +43,8 @@ services:
       REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
       RECOVERY_TOKEN_EXPIRE_MINUTES: ${RECOVERY_TOKEN_EXPIRE_MINUTES:-10}
       RECOVERY_RATE_LIMIT_SECRET: ${RECOVERY_RATE_LIMIT_SECRET:?Debes configurar RECOVERY_RATE_LIMIT_SECRET en .env}
+      RECOVERY_MAIL_DIR: /tmp/recovery-mail
+      RECOVERY_TOKEN_RETURN_IN_RESPONSE: ${RECOVERY_TOKEN_RETURN_IN_RESPONSE:-false}
 
     depends_on:
       db:

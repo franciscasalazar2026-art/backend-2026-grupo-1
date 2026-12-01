@@ -51,3 +51,4 @@ class LoginResponse(TokenResponse):
 
 class MensajeResponse(BaseModel):
     mensaje: str
+    debug_token: str | None = None

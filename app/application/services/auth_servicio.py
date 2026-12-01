@@ -59,7 +59,7 @@ class AuthServicio:
 
         if self.repo.obtener_por_email(email):
             raise AuthError(
-                "El correo electrónico ya está registrado.",
+                "El correo electrÃ³nico ya estÃ¡ registrado.",
                 status_code=409,
             )
 
@@ -73,7 +73,7 @@ class AuthServicio:
         )
 
     # --------------------------------------------------
-    # INICIO DE SESIÓN
+    # INICIO DE SESIÃ“N
     # --------------------------------------------------
 
     def iniciar_sesion(self, email: str, password: str) -> dict:
@@ -88,8 +88,8 @@ class AuthServicio:
 
             if bloqueo > ahora:
                 raise AuthError(
-                    "Cuenta bloqueada temporalmente por múltiples "
-                    "intentos fallidos. Intenta más tarde.",
+                    "Cuenta bloqueada temporalmente por mÃºltiples "
+                    "intentos fallidos. Intenta mÃ¡s tarde.",
                     status_code=429,
                 )
 
@@ -109,7 +109,7 @@ class AuthServicio:
                 self.repo.actualizar_usuario(usuario)
 
             raise AuthError(
-                "Credenciales inválidas.",
+                "Credenciales invÃ¡lidas.",
                 status_code=401,
             )
 
@@ -142,7 +142,7 @@ class AuthServicio:
         }
 
     # --------------------------------------------------
-    # RENOVACIÓN ATÓMICA DE REFRESH TOKENS
+    # RENOVACIÃ“N ATÃ“MICA DE REFRESH TOKENS
     # --------------------------------------------------
 
     def renovar_tokens(self, raw_refresh_token: str) -> dict:
@@ -163,13 +163,13 @@ class AuthServicio:
 
         if resultado == "invalido":
             raise AuthError(
-                "Refresh token inválido.",
+                "Refresh token invÃ¡lido.",
                 status_code=401,
             )
 
         if resultado == "reutilizado":
             raise AuthError(
-                "Reutilización de token detectada. Sesión revocada por seguridad.",
+                "ReutilizaciÃ³n de token detectada. SesiÃ³n revocada por seguridad.",
                 status_code=401,
             )
 
@@ -187,7 +187,7 @@ class AuthServicio:
 
         if resultado != "rotado":
             raise AuthError(
-                "No fue posible renovar la sesión.",
+                "No fue posible renovar la sesiÃ³n.",
                 status_code=401,
             )
 
@@ -204,7 +204,7 @@ class AuthServicio:
         }
 
     # --------------------------------------------------
-    # CIERRE DE SESIÓN
+    # CIERRE DE SESIÃ“N
     # --------------------------------------------------
 
     def cerrar_sesion(self, raw_refresh_token: str) -> None:
@@ -216,7 +216,7 @@ class AuthServicio:
             self.repo.revocar_refresh_token(registro)
 
     # --------------------------------------------------
-    # SEGURIDAD: HASH HMAC PARA RECUPERACIÓN
+    # SEGURIDAD: HASH HMAC PARA RECUPERACIÃ“N
     # --------------------------------------------------
 
     def _generar_hash_hmac(
@@ -240,7 +240,7 @@ class AuthServicio:
         ).hexdigest()
 
     # --------------------------------------------------
-    # LÍMITE DE SOLICITUDES DE RECUPERACIÓN
+    # LÃMITE DE SOLICITUDES DE RECUPERACIÃ“N
     # --------------------------------------------------
 
     def _verificar_limite_recuperacion(
@@ -250,7 +250,7 @@ class AuthServicio:
     ) -> bool:
         if self.limite_repo is None:
             raise RuntimeError(
-                "El repositorio de límites de recuperación no está configurado."
+                "El repositorio de lÃ­mites de recuperaciÃ³n no estÃ¡ configurado."
             )
 
         email_normalizado = email.strip().lower()
@@ -283,7 +283,7 @@ class AuthServicio:
         return correo_permitido and ip_permitida
 
     # --------------------------------------------------
-    # SOLICITAR RECUPERACIÓN DE CONTRASEÑA
+    # SOLICITAR RECUPERACIÃ“N DE CONTRASEÃ‘A
     # --------------------------------------------------
 
     def solicitar_recuperacion(
@@ -293,8 +293,8 @@ class AuthServicio:
     ) -> dict:
         respuesta_generica = {
             "mensaje": (
-                "Si el correo existe en nuestro sistema, recibirás "
-                "instrucciones para restablecer tu contraseña."
+                "Si el correo existe en nuestro sistema, recibirÃ¡s "
+                "instrucciones para restablecer tu contraseÃ±a."
             )
         }
 
@@ -321,11 +321,19 @@ class AuthServicio:
             token,
             jti,
         )
+        if (
+            os.getenv("APP_ENV", "production").lower() == "development"
+            and os.getenv("RECOVERY_TOKEN_RETURN_IN_RESPONSE", "false").lower() == "true"
+        ):
+            return {
+                **respuesta_generica,
+                "debug_token": token,
+            }
 
         return respuesta_generica
 
     # --------------------------------------------------
-    # RESTABLECER CONTRASEÑA
+    # RESTABLECER CONTRASEÃ‘A
     # --------------------------------------------------
 
     def restablecer_contrasena(
@@ -364,13 +372,13 @@ class AuthServicio:
             AttributeError,
         ) as exc:
             raise AuthError(
-                "Token de recuperación malformado.",
+                "Token de recuperaciÃ³n malformado.",
                 status_code=401,
             ) from exc
 
         if usuario_id <= 0 or type(version) is not int or version <= 0:
             raise AuthError(
-                "Token de recuperación malformado.",
+                "Token de recuperaciÃ³n malformado.",
                 status_code=401,
             )
 
@@ -383,24 +391,24 @@ class AuthServicio:
 
         if resultado == "consumido":
             raise AuthError(
-                "Este enlace de recuperación ya fue utilizado.",
+                "Este enlace de recuperaciÃ³n ya fue utilizado.",
                 status_code=400,
             )
 
         if resultado == "usuario_invalido":
             raise AuthError(
-                "Usuario no válido.",
+                "Usuario no vÃ¡lido.",
                 status_code=404,
             )
 
         if resultado == "desactualizado":
             raise AuthError(
-                "Este enlace de recuperación ya no es válido.",
+                "Este enlace de recuperaciÃ³n ya no es vÃ¡lido.",
                 status_code=401,
             )
 
         if resultado != "actualizado":
             raise AuthError(
-                "No fue posible restablecer la contraseña.",
+                "No fue posible restablecer la contraseÃ±a.",
                 status_code=400,
             )

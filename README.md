@@ -27,30 +27,50 @@ API REST con FastAPI y SQLAlchemy para administrar clientes, servicios, profesio
 - `tests/` incluye unitarias, regresiones con SQLite, integración PostgreSQL y E2E por HTTP.
 - El modelo conceptual y relacional se describe en [`docs/diagrama-entidades.md`](docs/diagrama-entidades.md).
 - La revisión de imports, módulos legados y mappers está en [`docs/revision-arquitectura.md`](docs/revision-arquitectura.md).
-- La comprobación del plan asignado a Isidora está en [`docs/cierre-isidora.md`](docs/cierre-isidora.md), con [107 pruebas aprobadas y 87,44% de cobertura](docs/evidencias/2026-11-25/README.md) en la revisión del 25 de noviembre.
+- El [cierre del 1 de diciembre](docs/revision-final-2026-12-01.md) reúne las comprobaciones y pendientes de esta revisión. Los informes anteriores se conservan con su fecha y commit.
+- La comprobación del plan asignado a Isidora está en [`docs/cierre-isidora.md`](docs/cierre-isidora.md). Las [107 pruebas y 87,44% del 25 de noviembre](docs/evidencias/2026-11-25/README.md) corresponden a `256c6bb`; las [136 pruebas y 87,38% registradas el 1 de diciembre](docs/evidencias/2026-12-01/francisca/README.md) corresponden a `7553a96`. Ninguna de esas mediciones acredita por sí sola los cambios posteriores.
 - Las [capturas y comprobación Docker del 26 de noviembre](docs/evidencias/2026-11-26/README.md) muestran Swagger, salud, contenedores, PostgreSQL y persistencia de esa misma revisión en un entorno complementario.
 
 ## Requisitos
 
-- Python 3.10 o superior.
+- Python 3.12, versión utilizada por CI y por la imagen Docker.
 - Para ejecutar la aplicación: Docker Desktop con Docker Compose, o una instancia PostgreSQL disponible.
 - Para ejecutar las pruebas: dependencias de `requirements-dev.txt`.
 
 ## Ejecutar con Docker Compose
 
-Desde la raíz del repositorio, inicia PostgreSQL y comprueba que esté disponible antes de migrar.
+Desde una copia limpia, prepara un `.env` privado. Este bloque copia la plantilla solo si el archivo todavía no existe y reemplaza las claves de ejemplo por dos secretos aleatorios distintos, sin mostrarlos en pantalla:
 
 ```powershell
-docker compose up -d db
-docker compose exec db pg_isready
-docker compose run --rm --build web alembic upgrade head
-docker compose up -d web
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+    @'
+from pathlib import Path
+import secrets
+p = Path('.env')
+text = p.read_text(encoding='utf-8')
+text = text.replace('cambiar-por-clave-secreta-segura-de-al-menos-32-caracteres', secrets.token_hex(32))
+text = text.replace('REEMPLAZAR_POR_UN_SECRETO_ALEATORIO_DE_64_CARACTERES', secrets.token_hex(32))
+p.write_text(text, encoding='utf-8')
+'@ | py -3.12 -
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar .env; completa ambas claves antes de iniciar' }
+}
+
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=50 web
 ```
 
-El contenedor inicia Uvicorn. Aplica Alembic explícitamente al crear la base o incorporar una revisión. Compose usa `postgres` como usuario y contraseña y `backend_db` como nombre de base por defecto. Estos valores se configuran mediante `DB_USER`, `DB_PASSWORD` y `DB_NAME` en un `.env` local.
+Si `.env` ya existe, conserva sus valores y comprueba que incluya `JWT_SECRET_KEY` y `RECOVERY_RATE_LIMIT_SECRET` privados, sin las cadenas de ejemplo. Compose usa `postgres` como usuario y contraseña y `backend_db` como nombre de base por defecto para el entorno local; cambia `DB_USER`, `DB_PASSWORD` y `DB_NAME` al preparar otro entorno. No subas `.env` al repositorio.
+
+El comando inicia los tres servicios: PostgreSQL, API y Adminer. `web` espera que la base esté saludable y `entrypoint.sh` ejecuta `alembic upgrade head` antes de iniciar Uvicorn. No es necesario repetir la migración como paso de arranque. Puedes consultar la revisión con `docker compose exec web alembic current` y cargar datos de demostración con `docker compose exec web python -m scripts.seed`.
 
 - Swagger UI: <http://127.0.0.1:8000/docs>
 - Esquema OpenAPI: <http://127.0.0.1:8000/openapi.json>
+- Adminer: <http://127.0.0.1:8080>, servidor `db` y los datos locales definidos para PostgreSQL.
+
+El buzón de recuperación de Compose se guarda dentro de `web`, en `/tmp/recovery-mail`, para demostración controlada. No se publica por HTTP ni se incluye en capturas. El canal y su acceso en Kubero deben configurarse y comprobarse por separado.
 
 Para detener los contenedores sin eliminar los datos persistidos:
 
@@ -62,13 +82,14 @@ Para revisar el arranque usa `docker compose logs web`. El volumen conserva los 
 
 ## Ejecutar localmente sin Docker
 
+Prepara primero `.env` con el bloque de generación de claves de la sección anterior. Ese paso también se utiliza si PostgreSQL se ejecuta sin Docker.
+
 ```powershell
-py -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Completa `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` en `.env`. Configura `JWT_SECRET_KEY` con una clave privada de al menos 32 caracteres. Para ensayar recuperación en local, asigna `RECOVERY_MAIL_DIR` a una carpeta privada fuera del repositorio. Aplica las migraciones antes de iniciar la API.
+Completa `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` en `.env`. Si el archivo ya existía, reemplaza cualquier marcador de `JWT_SECRET_KEY` y `RECOVERY_RATE_LIMIT_SECRET` por valores aleatorios privados. Para ensayar recuperación en local, asigna `RECOVERY_MAIL_DIR` a una carpeta privada fuera del repositorio. Sin Docker, aplica las migraciones antes de iniciar la API.
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
@@ -95,6 +116,13 @@ La política implementada exige al menos 12 caracteres tanto en registro como en
 
 ## Pruebas automatizadas
 
+`requirements-dev.txt` fija Ruff en `0.17.6`; instala esa versión junto con las dependencias de pruebas. Las reglas están en `ruff.toml`. Desde el entorno del proyecto, ejecuta los mismos controles que utiliza CI:
+
+```powershell
+.\.venv\Scripts\python.exe -m ruff check app tests
+.\.venv\Scripts\python.exe -m ruff format --check app tests
+```
+
 Las unitarias y las regresiones HTTP en memoria se pueden ejecutar sin PostgreSQL.
 
 Las pruebas completas requieren `TEST_POSTGRES_URL` hacia una base PostgreSQL local de pruebas. Cada caso de integración o E2E crea un esquema nuevo, aplica Alembic y elimina ese esquema al terminar. E2E levanta Uvicorn en un puerto local y envía solicitudes por HTTP.
@@ -112,7 +140,7 @@ if (-not $env:TEST_POSTGRES_URL) { throw 'Configura TEST_POSTGRES_URL según pru
 
 La preparación de PostgreSQL, los casos por nivel y el resultado medido están en [`pruebas.md`](pruebas.md). La tabla de hallazgos y comprobaciones está en [`docs/retroalimentacion.md`](docs/retroalimentacion.md).
 
-La consolidación de las tareas 3 y 4 está en el [informe de validación histórico](docs/informe-validacion.md), los [resultados actuales de pruebas](docs/evidencias/2026-11-25/README.md), las [capturas y operación Docker](docs/evidencias/2026-11-26/README.md) y la [matriz de los criterios de la rúbrica](docs/matriz-evidencias-rubrica.md). Para arranques E2E lentos puede definirse `E2E_STARTUP_TIMEOUT` en segundos. El valor predeterminado es 60 y admite valores mayores que cero y hasta 300.
+Los [comandos por nivel y reportes](pruebas.md) distinguen las unitarias, la integración PostgreSQL y los E2E HTTP. El [cierre actual](docs/revision-final-2026-12-01.md) y la [matriz de rúbrica](docs/matriz-evidencias-rubrica.md) indican qué comprobaciones corresponden a cada commit. Las [capturas Docker del 26](docs/evidencias/2026-11-26/README.md) y el [informe de validación anterior](docs/informe-validacion.md) son antecedentes históricos. Para arranques E2E lentos puede definirse `E2E_STARTUP_TIMEOUT` en segundos. El valor predeterminado es 60 y admite valores mayores que cero y hasta 300.
 
 ## Endpoints registrados
 
@@ -136,7 +164,9 @@ Los errores de validación y negocio pueden responder con `400`, `404`, `409` o 
 4. `POST /auth/forgot-password` recibe `{"email": "demo@example.com"}` y devuelve `200` con el mismo mensaje para ambas situaciones. En el taller, la aplicación deposita el token de una cuenta activa en el buzón local configurado.
 5. `POST /auth/reset-password` recibe `{"token": "…", "nueva_password": "…"}`. Un único cambio confirma el consumo, el nuevo hash y la revocación de las sesiones previas. Reutilizar el mismo JWT devuelve `400` y otro enlace emitido antes del cambio devuelve `401`.
 
-El buzón de archivos sirve para pruebas locales. El transporte de correo para un despliegue, el pipeline de CI y la publicación en Kubero se verifican en la fase de infraestructura. Mantén `.env`, los archivos del buzón y los tokens fuera del repositorio.
+El buzón de archivos sirve para pruebas locales. El pipeline está versionado en [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml): comprueba Ruff, formato y la suite con cobertura mínima del 85%, y condiciona la construcción/publicación en GHCR al éxito de calidad. Su presencia no acredita una ejecución verde; los resultados y enlaces del commit revisado se registran en el [cierre actual](docs/revision-final-2026-12-01.md).
+
+Continúan pendientes la URL HTTPS y revisión desplegada en Kubero, la configuración del canal privado de recuperación en ese entorno, la evidencia operativa y la reversión compatible con las migraciones. La etiqueta Git `v1.0` debe señalar el commit final integrado y comprobado. Mantén `.env`, los archivos del buzón y los tokens fuera del repositorio.
 
 ### Flujo de una Solicitud
 `Petición HTTP` ➔ `Router (Presentación)` ➔ `Servicio (Aplicación)` ➔ `Repositorio / ORM (Infraestructura)` ➔ `Base de Datos` ➔ `Respuesta DTO`

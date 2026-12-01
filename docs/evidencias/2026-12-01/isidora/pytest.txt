@@ -1,0 +1,91 @@
+........................................................................ [ 49%]
+........................................................................ [ 98%]
+..                                                                       [100%]
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name                                                                Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------------------------------
+app\__init__.py                                                         0      0   100%
+app\application\__init__.py                                             0      0   100%
+app\application\puertos\__init__.py                                     0      0   100%
+app\application\puertos\cita_repositorio.py                             4      0   100%
+app\application\puertos\cliente_repositorio.py                          2      0   100%
+app\application\puertos\excepciones.py                                  1      0   100%
+app\application\puertos\profesional_repositorio.py                      4      0   100%
+app\application\puertos\servicio_repositorio.py                         2      0   100%
+app\application\services\__init__.py                                    0      0   100%
+app\application\services\auth_servicio.py                             133     12    91%   87, 165, 183, 189, 252, 347-348, 369-375, 381, 400, 412
+app\application\services\cita_servicio.py                              23      0   100%
+app\application\services\cliente_servicio.py                           23      1    96%   38
+app\application\services\profesional_servicio.py                       57      2    96%   65, 121
+app\application\services\servicio_servicio.py                          28      1    96%   57
+app\domain\__init__.py                                                  0      0   100%
+app\domain\entities\__init__.py                                         0      0   100%
+app\domain\entities\cita.py                                            12      0   100%
+app\domain\entities\cliente.py                                          8      0   100%
+app\domain\entities\detalle_cita.py                                    13      0   100%
+app\domain\entities\profesional.py                                      9      0   100%
+app\domain\entities\servicio.py                                        10      0   100%
+app\domain\models.py                                                   13      0   100%
+app\domain\rules\__init__.py                                            0      0   100%
+app\domain\rules\politica_contrasena.py                                 4      0   100%
+app\infrastructure\__init__.py                                          0      0   100%
+app\infrastructure\database.py                                         27      4    85%   16-21, 27
+app\infrastructure\mappers\__init__.py                                  0      0   100%
+app\infrastructure\mappers\cita_mapper.py                               7      0   100%
+app\infrastructure\mappers\cliente_mapper.py                           12      4    67%   18-28
+app\infrastructure\mappers\profesional_mapper.py                       12      4    67%   19-30
+app\infrastructure\mappers\servicio_mapper.py                          12      4    67%   19-30
+app\infrastructure\models\__init__.py                                  12      0   100%
+app\infrastructure\models\cita.py                                      15      0   100%
+app\infrastructure\models\cliente.py                                   12      0   100%
+app\infrastructure\models\detalle_reserva.py                           17      0   100%
+app\infrastructure\models\limite_recuperacion.py                       13      0   100%
+app\infrastructure\models\profesional.py                               13      0   100%
+app\infrastructure\models\profesional_servicio.py                      13      0   100%
+app\infrastructure\models\refresh_token.py                             15      0   100%
+app\infrastructure\models\reserva.py                                   13      0   100%
+app\infrastructure\models\servicio.py                                  15      0   100%
+app\infrastructure\models\token_recuperacion.py                        10      0   100%
+app\infrastructure\models\usuario.py                                   17      0   100%
+app\infrastructure\recovery_mail.py                                    25      2    92%   35-36
+app\infrastructure\repositories\__init__.py                             0      0   100%
+app\infrastructure\repositories\cita_repository.py                    167     16    90%   128-129, 132-133, 294, 299, 302, 357, 366, 398-401, 407, 418-421
+app\infrastructure\repositories\cliente_repository.py                  53      2    96%   53, 72
+app\infrastructure\repositories\limite_recuperacion_repository.py      25      3    88%   60-62
+app\infrastructure\repositories\profesional_repository.py              81      7    91%   34, 78, 104, 116, 164-166
+app\infrastructure\repositories\servicio_repository.py                 66     10    85%   49, 77-79, 85, 96-98, 104, 113
+app\infrastructure\repositories\usuario_repository.py                  88     11    88%   84-89, 111-112, 126, 140-141, 165-167, 190
+app\infrastructure\security.py                                         58      4    93%   18, 23, 33, 47
+app\infrastructure\seeders\__init__.py                                  0      0   100%
+app\main.py                                                            13      0   100%
+app\presentation\__init__.py                                            0      0   100%
+app\presentation\dependencies.py                                       58      4    93%   97-98, 107, 116
+app\presentation\exception_handlers.py                                 31      4    87%   13, 29, 35, 68
+app\presentation\mappers\cita_response_mapper.py                        5      0   100%
+app\presentation\routers\__init__.py                                    0      0   100%
+app\presentation\routers\auth.py                                       43      2    95%   40-41
+app\presentation\routers\citas.py                                      51      4    92%   56, 164, 208-209
+app\presentation\routers\clientes.py                                   42      4    90%   117, 120-121, 144
+app\presentation\routers\profesionales.py                              64      0   100%
+app\presentation\routers\servicios.py                                  47      7    85%   51, 85-86, 140-146
+app\presentation\schemas\__init__.py                                    0      0   100%
+app\presentation\schemas\dtos\__init__.py                               0      0   100%
+app\presentation\schemas\dtos\auth_dto.py                              34      0   100%
+app\presentation\schemas\dtos\cita_dto.py                              49      1    98%   43
+app\presentation\schemas\dtos\cliente_dto.py                           25      0   100%
+app\presentation\schemas\dtos\profesional_dto.py                       21      0   100%
+app\presentation\schemas\dtos\respuesta_paginada.py                     9      0   100%
+app\presentation\schemas\dtos\servicio_dto.py                          21      0   100%
+app\repositories\__init__.py                                            0      0   100%
+app\repositories\database.py                                            4      4     0%   1-21
+app\routers\__init__.py                                                 0      0   100%
+app\schemas\__init__.py                                                 0      0   100%
+app\schemas\schemas.py                                                112    112     0%   1-284
+app\services\__init__.py                                                0      0   100%
+-------------------------------------------------------------------------------------------------
+TOTAL                                                                1773    229    87%
+Coverage XML written to file C:\Users\isign\.codex\.chatgpt-projects\g-p-6af62dab843c8191a5e6074f1a6da65f\work\backend-revision-2026-12-01\docs\evidencias\2026-12-01\isidora\coverage.xml
+Required test coverage of 85% reached. Total coverage: 87.08%
+146 passed in 59.87s

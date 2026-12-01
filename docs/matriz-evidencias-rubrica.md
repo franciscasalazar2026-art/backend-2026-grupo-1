@@ -1,10 +1,37 @@
 # Matriz de evidencias de la rúbrica de Entrega III
 
+## Revisión del 1 de diciembre de 2026
+
+Esta matriz conserva el diagnóstico histórico del 26 de noviembre. Los estados y métricas de esas secciones corresponden al commit que señalan, no al código posterior. El [cierre de revisión actual](revision-final-2026-12-01.md) reúne las nuevas comprobaciones, sus comandos, resultados y enlaces de CI.
+
+Al iniciar esta revisión, `main` apuntaba a `63c8d78` y el check de calidad estaba fallando. Hay un pipeline versionado, pero su existencia no acredita una ejecución verde. Las correcciones y su resultado deben comprobarse sobre el nuevo SHA; este documento no sustituye los registros de GitHub Actions.
+
+| Criterio | Estado comprobable en el código al iniciar la revisión | Evidencia o cierre que falta |
+| --- | --- | --- |
+| Contenedores y configuración, C3 | `Dockerfile`, Compose con API/PostgreSQL/Adminer, volumen, healthcheck y secretos por entorno presentes. El entrypoint aplica Alembic antes de iniciar la API. | Repetir operación y persistencia sobre el Compose y commit final; conservar resultados identificados. El README describe el arranque limpio y la generación privada de claves. |
+| Registro, permisos y recuperación, C4–C6 | Citas protegidas por roles, escrituras de profesionales restringidas y límite de recuperación persistido por correo/IP implementados. | Conservar los resultados de la suite sobre la revisión final. Demostrar transporte y canal privado de recuperación en el entorno expuesto; las condiciones de cookies/CSRF aplican si se utiliza refresh desde navegador. |
+| Pruebas, C7–C9 | Existen unitarias, integración PostgreSQL con migraciones y E2E HTTP. Los reportes históricos superan el mínimo de casos y el 85%. | Repetir los tres niveles y cobertura al cambiar el código. Los resultados actuales deben identificar el commit; no se extrapolan los porcentajes históricos. |
+| Calidad y CI/CD, C10 | [Workflow versionado](../.github/workflows/ci-cd.yml), reglas Ruff y versión fijada en dependencias. La construcción/publicación depende del trabajo de calidad. | Vincular ejecución verde, fallo bloqueado y corrección al SHA revisado. La revisión inicial `63c8d78` tenía CI fallido. Comprobar imagen resultante y promover únicamente una revisión aprobada. |
+| Operación Kubero, C11 | El entorno local y las evidencias históricas Docker están documentados. | URL HTTPS institucional, aplicación, revisión/digest, controles aprobados, secretos, canal de recuperación, salud/logs, persistencia y reversión. Sin evidencia institucional no se marca como cumplido. |
+| Retroalimentación original y cierre Git | Hay un registro de hallazgos y PR integrados. Los aportes individuales históricos de Isidora están enlazados. | Incorporar observaciones originales del docente y correspondencia I/II; comprobar los cinco aportes y PR de cada integrante. Crear `v1.0` sobre el commit final integrado y validado. |
+| Presentación y defensa | Hay guías y archivos del recorrido de una petición. | Apoyo final de hasta quince diapositivas, ensayo de diez minutos y dominio del flujo por todas las integrantes. |
+
+### Mediciones históricas disponibles
+
+| Commit validado | Resultado conservado | Ubicación y alcance |
+| --- | --- | --- |
+| `256c6bb` | 107 aprobadas, 87,44% de cobertura | [Reportes del 25 de noviembre](evidencias/2026-11-25/README.md). Docker del 26 es una comprobación operacional complementaria de ese código. |
+| `7553a96` | 136 aprobadas, 87,38% de cobertura | [Reportes registrados el 1 de diciembre por Francisca](evidencias/2026-12-01/francisca/README.md). Hay cambios posteriores de autenticación, recuperación e infraestructura. |
+
+Las dos mediciones acreditan sus respectivas revisiones. No se asigna a la corrección actual ninguno de esos totales o porcentajes sin una nueva ejecución.
+
+## Registro histórico del 26 de noviembre
+
 Actualización del 26 de noviembre de 2026 sobre la rama `feature/isidora-arquitectura-evidencias`, basada en `main` `14b9af706c7fd760816a77fb5c075a70b7ef4ee3`. Las pruebas del 25 y la imagen del entorno Docker complementario del 26 corresponden al código de `256c6bbc7f91be5d34cfe6793cfc4f7311c4a242`. Los aportes están reunidos en el [PR #26](https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/pull/26), cuyo estado en GitHub permite comprobar su integración.
 
 La fuente es *Proyecto_Backend_Entrega_Final.docx (1).pdf*, páginas 3 a 10 para requisitos y entregables, 13 para los once criterios de código y 14 para los nueve de presentación, contrastada con la sección 3 de *Plan de trabajo Backend.pdf*. Código representa el 40% y presentación y defensa el 60% de la evaluación. Esta matriz registra evidencias y trabajo pendiente para revisar cada criterio.
 
-## Cómo interpretar los estados
+### Cómo interpretar los estados históricos
 
 - **Verificado** indica que existe una comprobación ejecutada y localizable para el alcance señalado.
 - **Parcial** indica que hay implementación o evidencias, pero falta una parte del criterio completo.
@@ -12,7 +39,7 @@ La fuente es *Proyecto_Backend_Entrega_Final.docx (1).pdf*, páginas 3 a 10 para
 
 Una prueba local acredita su entorno y el código que ejecuta. La disponibilidad institucional, la ejecución de CI y la presentación requieren sus respectivas evidencias. El [cierre de Isidora](cierre-isidora.md), los [reportes de pruebas del 25](evidencias/2026-11-25/README.md) y la [operación Docker del 26](evidencias/2026-11-26/README.md) identifican cada comprobación. El [informe del 24 de noviembre](informe-validacion.md) conserva la revisión de arquitectura y las mediciones de aquella fecha.
 
-## Ejecución conservada
+### Ejecución conservada del 25 de noviembre
 
 La ejecución completa usó Python 3.13.15 y PostgreSQL 18.6 nativo local. JUnit registra 107 casos aprobados, cero fallos, cero errores y cero omisiones. El comando terminó con `-W error` y cero advertencias en 35,23 segundos. La cobertura de líneas de `app` fue **87,44%**, con 1.441 líneas cubiertas de 1.648 ejecutables. El 88,26% indicado como antecedente queda pendiente de reproducción. [JUnit](evidencias/2026-11-25/junit.xml), [salida completa](evidencias/2026-11-25/pytest.txt), [cobertura XML](evidencias/2026-11-25/coverage.xml) y [resumen](evidencias/2026-11-25/resumen.json).
 
@@ -33,7 +60,7 @@ $env:E2E_STARTUP_TIMEOUT = '300'
 
 La ejecución usó 300 segundos de plazo máximo de arranque E2E. El valor por defecto del código es de 60 segundos. E2E utiliza HTTP externo, JWT y PostgreSQL reales, y se incluye la cobertura del proceso Uvicorn. Los registros Docker y las capturas del 24 de noviembre corresponden a `a931df8` y se conservan como evidencia histórica de un entorno complementario.
 
-## Operación Docker del 26 de noviembre
+### Operación Docker del 26 de noviembre
 
 El entorno complementario se actualizó con una imagen construida desde un archivo limpio de `git archive 256c6bb`. El registro identifica Python 3.10.22, PostgreSQL 15.20, los tres servicios en ejecución y el estado saludable de la base. La raíz de la API, OpenAPI y Adminer respondieron HTTP 200. Las cuentas demo admin y cliente completaron login, consulta de perfil y logout con HTTP 200, conservando sus roles. [Registro de operación](evidencias/2026-11-26/docker-operacion.json), [Docker Desktop](evidencias/2026-11-26/docker.jpg) y [Swagger con respuesta de salud](evidencias/2026-11-26/swagger-salud.jpg).
 
@@ -41,7 +68,7 @@ Al recrear únicamente `web`, cambiaron su contenedor y su proceso. PostgreSQL, 
 
 Las 107 pruebas y el 87,44% de cobertura corresponden a la ejecución nativa del 25 con PostgreSQL 18.6. La comprobación Docker del 26 acredita arranque, acceso, cuentas demo y persistencia del entorno complementario. La suite completa queda respaldada por los reportes del 25.
 
-## Mínimos que deben quedar medidos
+### Mínimos revisados al 26 de noviembre
 
 | Requisito de la pauta | Evidencia del proyecto | Estado y comprobación que falta |
 | --- | --- | --- |
@@ -52,13 +79,13 @@ Las 107 pruebas y el 87,44% de cobertura corresponden a la ejecución nativa del
 | Cobertura de al menos 85% del código propio | El comando de [pruebas.md](../pruebas.md) exige `--cov-fail-under=85`. [.coveragerc](../.coveragerc) incluye la instrumentación del subproceso E2E. | **Verificado**. Cobertura de líneas de `app` de 87,44%, con 1.441/1.648 líneas cubiertas y umbral de 85% aprobado. [XML](evidencias/2026-11-25/coverage.xml). |
 | Historial, cinco commits nuevos significativos por integrante, PR integrado, `main` y etiqueta `v1.0` | Los ocho aportes nuevos de Isidora en esta etapa comprenden `0733098`, `b64e640`, `7507e4d`, `5c0b1f3`, `8f5bf94`, `256c6bb`, `4e7d73c` y el commit de las capturas y la comprobación Docker del 26 que acompaña esta matriz. La rama parte de `14b9af7`. El [cierre de Isidora](cierre-isidora.md) relaciona los aportes y el [PR #26](https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/pull/26) reúne el trabajo para su integración. | **Parcial para el cierre del equipo**. El mínimo individual de cinco commits de Isidora está alcanzado. Falta comprobar los aportes de las demás integrantes, confirmar la integración de todos los PR en `main` y vincular `v1.0` al commit que se entregue. |
 
-## Rúbrica 1. Código
+### Rúbrica 1. Código al 26 de noviembre
 
 | Criterio y referencia de la pauta | Evidencia localizable | Estado del criterio completo | Comprobación o acción pendiente |
 | --- | --- | --- | --- |
 | **C1. Aplicación de retroalimentación** · 5.2 | [Registro de observaciones](retroalimentacion.md) con hallazgos, cambios, commits y regresiones. [Pruebas de clientes](../tests/test_clientes.py), [citas](../tests/test_citas.py), [profesionales](../tests/test_profesionales.py) y [OpenAPI](../tests/test_openapi.py). | **Parcial**. Hay correcciones trazables. | Incorporar o enlazar las observaciones originales recibidas y su comprobación. Completar la revisión de todos los requisitos de I y II. Los hallazgos del taller deben conservar su procedencia. |
 | **C2. Continuidad, capas y documentación** · 5.1, 5.4 y 5.10 | [README](../README.md), [ensamblaje de la aplicación](../app/main.py), [routers](../app/presentation/routers), [servicios](../app/application/services), [dominio](../app/domain), [infraestructura](../app/infrastructure), [diagrama](diagrama-entidades.md) y [contrato OpenAPI probado](../tests/test_openapi.py). El [cierre de Isidora](cierre-isidora.md) recoge las comprobaciones actuales y la [revisión de arquitectura](revision-arquitectura.md) documenta el recorrido y los acoplamientos encontrados. | **Parcial**. Las responsabilidades y los flujos son identificables. | Cerrar los acoplamientos señalados en la revisión de arquitectura y mantener el diagrama y los comandos coherentes con el commit final. Mantener los avisos históricos de los documentos de avance y presentación. |
-| **C3. Contenedores y configuración** · 5.3 | [dockerfile](../dockerfile), [Compose principal](../docker-compose.yml), [.dockerignore](../.dockerignore), [.env.example](../.env.example), [migraciones](../migrations/versions) y [seeder](../scripts/seed.py). El [registro Docker del 26](evidencias/2026-11-26/docker-operacion.json) y la [captura Docker Desktop](evidencias/2026-11-26/docker.jpg) acreditan imagen de `256c6bb`, tres servicios activos, base saludable, login de ambos roles y persistencia al recrear únicamente la API. El [registro del 24](evidencias/2026-11-24/docker-operacion.json) conserva el antecedente de `a931df8`. | **Parcial**. La operación, la persistencia y las capturas están verificadas para `256c6bb` en el entorno Docker complementario. | Incorporar al Compose principal el visor y la configuración JWT/correo del entorno complementario. Repetir la comprobación sobre el Compose final y la revisión que se entregue. [Configuración utilizada y límites](evidencias/2026-11-26/README.md). |
+| **C3. Contenedores y configuración** · 5.3 | [dockerfile de la revisión histórica](https://github.com/franciscasalazar2026-art/backend-2026-grupo-1/blob/256c6bb/dockerfile), [Compose principal](../docker-compose.yml), [.dockerignore](../.dockerignore), [.env.example](../.env.example), [migraciones](../migrations/versions) y [seeder](../scripts/seed.py). El [registro Docker del 26](evidencias/2026-11-26/docker-operacion.json) y la [captura Docker Desktop](evidencias/2026-11-26/docker.jpg) acreditan imagen de `256c6bb`, tres servicios activos, base saludable, login de ambos roles y persistencia al recrear únicamente la API. El [registro del 24](evidencias/2026-11-24/docker-operacion.json) conserva el antecedente de `a931df8`. | **Parcial**. La operación, la persistencia y las capturas están verificadas para `256c6bb` en el entorno Docker complementario. | Incorporar al Compose principal el visor y la configuración JWT/correo del entorno complementario. Repetir la comprobación sobre el Compose final y la revisión que se entregue. [Configuración utilizada y límites](evidencias/2026-11-26/README.md). |
 | **C4. Registro, login y permisos** · 5.5 | [DTO de autenticación](../app/presentation/schemas/dtos/auth_dto.py), [servicio](../app/application/services/auth_servicio.py), [política de contraseña](../app/domain/rules/politica_contrasena.py), [hashing](../app/infrastructure/security.py) y [dependencias de permisos](../app/presentation/dependencies.py). [Unitarias](../tests/unit/test_auth_servicio.py), [integración de autenticación](../tests/integration/test_postgres_auth.py), [regresión de clientes](../tests/test_clientes.py) y [E2E](../tests/e2e/test_auth_e2e.py), aprobados en [JUnit](evidencias/2026-11-25/junit.xml). | **Parcial**. Se verificaron rol base `cliente` aunque se solicite `admin`, hash, credenciales, ausencia de contraseña/hash en respuestas, bloqueo al quinto fallo por quince minutos, persistencia del bloqueo y resultados 401/403/201 con el mismo cuerpo válido. | Revisar la protección de todas las operaciones privadas y de modificación, incluidas citas y profesionales. Mantener las regresiones del bloqueo y las cuentas inactivas. |
 | **C5. JWT, refresh y logout** · 5.5 | [Emisión y validación](../app/infrastructure/security.py), [persistencia y revocación](../app/infrastructure/repositories/usuario_repository.py), [modelo de refresh](../app/infrastructure/models/refresh_token.py), [unitarias de JWT](../tests/unit/test_security.py), [integración de autenticación](../tests/integration/test_postgres_auth.py) y E2E de acceso y logout, aprobados en [JUnit](evidencias/2026-11-25/junit.xml). [README](../README.md) describe la vigencia del access tras logout. | **Parcial**. El ciclo de validación, rotación y revocación está verificado en local. | Demostrar transporte seguro en el entorno expuesto. La API recibe refresh por JSON. Si se consume desde navegador, falta demostrar cookie HttpOnly, Secure con HTTPS, SameSite justificado y protección CSRF pertinente. Comprobar orígenes explícitos si se habilita CORS con credenciales. |
 | **C6. Recuperación con JWT** · 5.6 | [Servicio de recuperación](../app/application/services/auth_servicio.py), [consumo transaccional](../app/infrastructure/repositories/usuario_repository.py), [JWT de propósito exclusivo](../app/infrastructure/security.py) y [buzón local](../app/infrastructure/recovery_mail.py). [Integración](../tests/integration/test_postgres_auth.py) comprueba concurrencia con un JWT o con enlaces distintos y rollback real. [E2E](../tests/e2e/test_auth_e2e.py) comprueba uso único, ID ajeno en el cuerpo y dos sesiones previas. [Resultados aprobados](evidencias/2026-11-25/junit.xml). | **Parcial**. Firma, caducidad, propósito, uso único, revocación de las dos sesiones y enlaces pendientes están verificados en local. Enviar el ID de otra cuenta conserva esa cuenta y el restablecimiento se aplica al sujeto del JWT. | Mantener privado el buzón de prueba. Falta evidenciar un límite a solicitudes repetidas de recuperación y el canal configurado en el despliegue. |
@@ -68,7 +95,7 @@ Las 107 pruebas y el 87,44% de cobertura corresponden a la ejecución nativa del
 | **C10. Calidad y CI/CD** · 5.8 | [Comando con umbral de cobertura](../pruebas.md) y resultados locales del [índice de evidencias](evidencias/2026-11-25/README.md). | **Pendiente**. No se ha verificado un pipeline ejecutado para esta revisión. | Versionar reglas y configuración de linter y formateador, ejecutar los tres niveles, construir la imagen del commit y conservar enlaces a ejecución verde, fallo controlado bloqueante y corrección. Vincular la promoción a esos controles. |
 | **C11. Operación en Kuberos UCT** · 5.9 | El [README](../README.md) y el [cierre de Isidora](cierre-isidora.md) describen el estado local y los pendientes del equipo. | **Pendiente**. Falta evidencia verificable del entorno institucional. | Registrar URL HTTPS real, aplicación, commit/tag o digest desplegado, CI aprobado, secretos configurados, salud y logs sin credenciales. Comprobar datos tras reiniciar la API y documentar reversión compatible con migraciones. Si existe incidencia institucional, registrar su evidencia y comunicación. |
 
-## Rúbrica 2. Presentación y defensa
+### Rúbrica 2. Presentación y defensa al 26 de noviembre
 
 La disponibilidad de material permite preparar la demostración. La exposición, el sorteo y las respuestas se verifican durante el ensayo y la defensa.
 
@@ -84,7 +111,7 @@ La disponibilidad de material permite preparar la demostración. La exposición,
 | **D8. Presentación sorteada** | Entorno, código, cuentas ficticias y evidencias que cualquier integrante pueda operar. | **Pendiente**. El sorteo y la autonomía corresponden a la defensa. | Realizar ensayos rotando la persona que opera y presenta todo el flujo. Registrar dificultades y resolverlas antes de la exposición. |
 | **D9. Preguntas y defensa técnica** | Código y pruebas vinculados en esta matriz, decisiones, correcciones, riesgos y límites de la versión final. | **Pendiente**. La comprensión del equipo requiere comprobación en ensayo y defensa. | Practicar preguntas sobre autenticación, autorización, firma, uso único, transacciones, cobertura, CI y reversión. Cada integrante debe localizar la evidencia solicitada. |
 
-## Evidencias del cierre
+### Evidencias conservadas del cierre de noviembre
 
 | Evidencia | Ubicación | Estado de esta revisión |
 | --- | --- | --- |

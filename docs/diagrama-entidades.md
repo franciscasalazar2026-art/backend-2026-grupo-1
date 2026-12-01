@@ -46,7 +46,7 @@ erDiagram
 
 ## Modelo relacional implementado en el código
 
-El esquema actual normaliza la asignación de servicios por profesional (profesional_servicios), permite reservas con múltiples servicios (reservas + detalle_reservas) asociadas 1:1 a una cita, y gestiona usuarios, refresh tokens y recuperación de contraseña.
+El esquema actual normaliza la asignación de servicios por profesional (profesional_servicios), permite reservas con múltiples servicios (reservas + detalle_reservas) asociadas 1:1 a una cita, y gestiona usuarios, refresh tokens y recuperación de contraseña. También conserva contadores de solicitudes de recuperación en `limites_recuperacion`.
 
 ```mermaid
 erDiagram
@@ -133,6 +133,14 @@ erDiagram
         int usuario_id FK
         datetime consumido_en
     }
+    LIMITES_RECUPERACION {
+        int id PK
+        string tipo
+        string identificador_hash
+        datetime ventana_inicio
+        int cantidad
+        datetime actualizado_en
+    }
 ```
 
 ### Reglas estructurales implementadas
@@ -141,3 +149,4 @@ erDiagram
 - detalle_reservas posee restricción única sobre (reserva_id, profesional_servicio_id) y restricciones CHECK (duracion_minutos > 0, precio >= 0).
 - citas.reserva_id es único (FK_UK), garantizando una relación 1:1 entre reserva y cita con borrado en cascada (ON DELETE CASCADE).
 - Los usuarios disponen de rotación de refresh_tokens por familia_id, invalidación global por token_version y registro de jti de un solo uso en tokens_recuperacion_usados.
+- `limites_recuperacion` tiene un índice único compuesto sobre `(tipo, identificador_hash)`, admite únicamente `tipo` igual a `correo` o `ip` y exige `cantidad > 0`. Las fechas usan zona horaria. No tiene clave foránea a usuarios: debe poder contar solicitudes de correos no registrados y de IP, conservando un identificador HMAC en lugar del valor original. El modelo es `LimiteRecuperacionORM` y su migración es `f58c122d286f`.

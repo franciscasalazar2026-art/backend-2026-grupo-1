@@ -134,9 +134,9 @@ def test_registro_con_rol_admin_solicitado_conserva_cliente_y_cierra_sesion(
     sesion = _login(http, credenciales, "cliente")
     assert sesion["usuario"]["id"] == usuario["id"]
     headers = _bearer(sesion["access_token"])
+    # El usuario registrado como cliente no puede consultar clientes ajenos.
     consultado = http.get(f"/clientes/{recurso_id}", headers=headers)
-    _estado(consultado, 200)
-    assert consultado.json() == {"id": recurso_id, **recurso, "activo": True}
+    _estado(consultado, 403)
 
     intento_escritura = {
         **recurso,

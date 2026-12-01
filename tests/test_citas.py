@@ -5,12 +5,6 @@ from sqlalchemy import event, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-
-@pytest.fixture(autouse=True)
-def autenticar_pruebas_de_citas(admin_client):
-    """Ejecuta las pruebas funcionales de agenda con permisos de administrador."""
-    return admin_client
-
 from app.infrastructure.models import (
     CitaORM,
     ClienteORM,
@@ -20,6 +14,12 @@ from app.infrastructure.models import (
     ReservaORM,
     ServicioORM,
 )
+
+@pytest.fixture(autouse=True)
+def autenticar_pruebas_de_citas(admin_client):
+    """Ejecuta las pruebas funcionales de agenda con permisos de administrador."""
+    return admin_client
+
 
 
 def horario_futuro(dias=3):

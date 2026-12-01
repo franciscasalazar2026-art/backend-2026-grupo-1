@@ -167,7 +167,18 @@ Los errores de validación y negocio pueden responder con `400`, `404`, `409` o 
 
 El buzón de archivos sirve para pruebas locales. El pipeline está versionado en [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml): comprueba Ruff, formato y la suite con cobertura mínima del 85%, y condiciona la construcción/publicación en GHCR al éxito de calidad. Su presencia no acredita una ejecución verde; los resultados y enlaces del commit revisado se registran en el [cierre actual](docs/revision-final-2026-12-01.md).
 
-Continúan pendientes la URL HTTPS y revisión desplegada en Kubero, la configuración del canal privado de recuperación en ese entorno, la evidencia operativa y la reversión compatible con las migraciones. La etiqueta Git `v1.0` debe señalar el commit final integrado y comprobado. Mantén `.env`, los archivos del buzón y los tokens fuera del repositorio.
+## Despliegue y Operación en Kubero UCT
+
+- **Pipeline / Aplicación:** `backend-2026-grupo-1` / `backend` (Fase: `Producción`)
+- **URL Pública HTTPS (Swagger UI):** [https://backend-g1.inf.uct.cl/docs](https://backend-g1.inf.uct.cl/docs) (esquema en [https://backend-g1.inf.uct.cl/openapi.json](https://backend-g1.inf.uct.cl/openapi.json))
+- **Imagen desplegada (GHCR):** `ghcr.io/franciscasalazar2026-art/backend-2026-grupo-1:latest` (validada mediante `.github/workflows/ci-cd.yml` antes de su publicación)
+- **Persistencia y migraciones:** Addon PostgreSQL institucional (`backend-postgres`, BD `backend_citas`). Al iniciar el contenedor, `entrypoint.sh` espera disponibilidad de la base de datos y ejecuta `alembic upgrade head` sin borrar tablas ni datos existentes.
+- **Canal de recuperación y variables en producción:** Configurado mediante variables de entorno privadas en Kubero (sin secretos en el repositorio ni en logs).
+- **Procedimiento de reversión (Rollback):**
+  1. Identificar el tag aprobado anterior en GHCR (`sha-<commit-anterior>` o `v1.0`).
+  2. Revertir el commit problemático en `main` (`git revert <commit>`) para que CI publique la revisión estable o apuntar a ese tag.
+  3. Reiniciar la aplicación en Kubero (`Acciones -> Reiniciar`) y comprobar disponibilidad en `GET /` y `/docs`.
+  4. *Compatibilidad con migraciones:* Si la revisión revertida introdujo cambios de esquema incompatibles hacia atrás, ejecutar `alembic downgrade -1` de forma controlada antes de bajar la versión de la API.
 
 ### Flujo de una Solicitud
 `Petición HTTP` ➔ `Router (Presentación)` ➔ `Servicio (Aplicación)` ➔ `Repositorio / ORM (Infraestructura)` ➔ `Base de Datos` ➔ `Respuesta DTO`

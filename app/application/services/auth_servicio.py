@@ -1,3 +1,4 @@
+
 import hashlib
 import hmac
 import os
@@ -42,7 +43,16 @@ class AuthServicio:
         self.repo = repo
         self.limite_repo = limite_repo
 
-    def registrar_usuario(self, nombre: str, email: str, password: str) -> UsuarioORM:
+    # --------------------------------------------------
+    # REGISTRO DE USUARIOS
+    # --------------------------------------------------
+
+    def registrar_usuario(
+        self,
+        nombre: str,
+        email: str,
+        password: str,
+    ) -> UsuarioORM:
         try:
             validar_politica_contrasena(password)
         except ValueError as exc:
@@ -50,7 +60,8 @@ class AuthServicio:
 
         if self.repo.obtener_por_email(email):
             raise AuthError(
-                "El correo electrónico ya está registrado.", status_code=409
+                "El correo electrónico ya está registrado.",
+                status_code=409,
             )
 
         password_hashed = hash_password(password)
@@ -61,6 +72,10 @@ class AuthServicio:
             password_hash=password_hashed,
             rol="cliente",
         )
+
+    # --------------------------------------------------
+    # INICIO DE SESIÓN
+    # --------------------------------------------------
 
     def iniciar_sesion(self, email: str, password: str) -> dict:
         usuario = self.repo.obtener_por_email(email)
@@ -74,7 +89,8 @@ class AuthServicio:
 
             if bloqueo > ahora:
                 raise AuthError(
-                    "Cuenta bloqueada temporalmente por múltiples intentos fallidos. Intenta más tarde.",
+                    "Cuenta bloqueada temporalmente por múltiples "
+                    "intentos fallidos. Intenta más tarde.",
                     status_code=429,
                 )
 
@@ -93,7 +109,10 @@ class AuthServicio:
 
                 self.repo.actualizar_usuario(usuario)
 
-            raise AuthError("Credenciales inválidas.", status_code=401)
+            raise AuthError(
+                "Credenciales inválidas.",
+                status_code=401,
+            )
 
         usuario.intentos_fallidos = 0
         usuario.bloqueado_hasta = None
@@ -105,7 +124,10 @@ class AuthServicio:
             token_version=usuario.token_version,
         )
 
-        raw_refresh, refresh_hash, refresh_exp = generate_opaque_refresh_token()
+        raw_refresh, refresh_hash, refresh_exp = (
+            generate_opaque_refresh_token()
+        )
+
         familia_id = str(uuid.uuid4())
 
         self.repo.guardar_refresh_token(
@@ -122,51 +144,63 @@ class AuthServicio:
             "usuario": usuario,
         }
 
+    # --------------------------------------------------
+    # RENOVACIÓN ATÓMICA DE REFRESH TOKENS
+    # --------------------------------------------------
+
     def renovar_tokens(self, raw_refresh_token: str) -> dict:
         token_hashed = hash_token(raw_refresh_token)
-        registro = self.repo.obtener_refresh_token(token_hashed)
 
-        if not registro:
-            raise AuthError("Refresh token inválido.", status_code=401)
+        nuevo_raw, nuevo_hash, nueva_exp = (
+            generate_opaque_refresh_token()
+        )
 
-        if registro.revocado:
-            self.repo.revocar_familia_tokens(registro.familia_id)
+        (
+            resultado,
+            usuario_id,
+            rol,
+            version,
+        ) = self.repo.rotar_refresh_token(
+            token_hash_actual=token_hashed,
+            nuevo_token_hash=nuevo_hash,
+            nueva_expiracion=nueva_exp,
+        )
 
+        if resultado == "invalido":
             raise AuthError(
-                "Reutilización de token detectada. Sesión revocada por seguridad.",
+                "Refresh token inválido.",
                 status_code=401,
             )
 
-        ahora = datetime.now(UTC)
-        expira = registro.expira_en
+        if resultado == "reutilizado":
+            raise AuthError(
+                "Reutilización de token detectada. "
+                "Sesión revocada por seguridad.",
+                status_code=401,
+            )
 
-        if expira.tzinfo is None:
-            expira = expira.replace(tzinfo=UTC)
+        if resultado == "expirado":
+            raise AuthError(
+                "Refresh token expirado.",
+                status_code=401,
+            )
 
-        if expira <= ahora:
-            self.repo.revocar_refresh_token(registro)
-            raise AuthError("Refresh token expirado.", status_code=401)
+        if resultado == "usuario_invalido":
+            raise AuthError(
+                "Usuario inactivo o inexistente.",
+                status_code=401,
+            )
 
-        usuario = self.repo.obtener_por_id(registro.usuario_id)
-
-        if not usuario or not usuario.activo:
-            raise AuthError("Usuario inactivo o inexistente.", status_code=401)
-
-        self.repo.revocar_refresh_token(registro)
-
-        nuevo_raw, nuevo_hash, nueva_exp = generate_opaque_refresh_token()
-
-        self.repo.guardar_refresh_token(
-            usuario_id=usuario.id,
-            token_hash=nuevo_hash,
-            familia_id=registro.familia_id,
-            expira_en=nueva_exp,
-        )
+        if resultado != "rotado":
+            raise AuthError(
+                "No fue posible renovar la sesión.",
+                status_code=401,
+            )
 
         nuevo_access = create_access_token(
-            subject=usuario.id,
-            role=usuario.rol,
-            token_version=usuario.token_version,
+            subject=usuario_id,
+            role=rol,
+            token_version=version,
         )
 
         return {
@@ -175,33 +209,56 @@ class AuthServicio:
             "token_type": "bearer",
         }
 
+    # --------------------------------------------------
+    # CIERRE DE SESIÓN
+    # --------------------------------------------------
+
     def cerrar_sesion(self, raw_refresh_token: str) -> None:
         token_hashed = hash_token(raw_refresh_token)
+
         registro = self.repo.obtener_refresh_token(token_hashed)
 
         if registro and not registro.revocado:
             self.repo.revocar_refresh_token(registro)
 
-    def _generar_hash_hmac(self, tipo: str, identificador: str) -> str:
+    # --------------------------------------------------
+    # SEGURIDAD: HASH HMAC PARA RECUPERACIÓN
+    # --------------------------------------------------
+
+    def _generar_hash_hmac(
+        self,
+        tipo: str,
+        identificador: str,
+    ) -> str:
         secreto = os.getenv("RECOVERY_RATE_LIMIT_SECRET")
 
-        if not secreto or len(secreto.encode("utf-8")) < 32:
+        if not secreto or len(secreto.encode()) < 32:
             raise RuntimeError(
-                "RECOVERY_RATE_LIMIT_SECRET debe contener al menos 32 bytes."
+                "RECOVERY_RATE_LIMIT_SECRET debe contener "
+                "al menos 32 bytes."
             )
 
         mensaje = f"{tipo}:{identificador}".encode()
 
         return hmac.new(
-            secreto.encode("utf-8"),
+            secreto.encode(),
             mensaje,
             hashlib.sha256,
         ).hexdigest()
 
-    def _verificar_limite_recuperacion(self, email: str, ip: str) -> bool:
+    # --------------------------------------------------
+    # LÍMITE DE SOLICITUDES DE RECUPERACIÓN
+    # --------------------------------------------------
+
+    def _verificar_limite_recuperacion(
+        self,
+        email: str,
+        ip: str,
+    ) -> bool:
         if self.limite_repo is None:
             raise RuntimeError(
-                "El repositorio de límites de recuperación no está configurado."
+                "El repositorio de límites de recuperación "
+                "no está configurado."
             )
 
         email_normalizado = email.strip().lower()
@@ -233,15 +290,26 @@ class AuthServicio:
 
         return correo_permitido and ip_permitida
 
-    def solicitar_recuperacion(self, email: str, ip: str) -> dict:
+    # --------------------------------------------------
+    # SOLICITAR RECUPERACIÓN DE CONTRASEÑA
+    # --------------------------------------------------
+
+    def solicitar_recuperacion(
+        self,
+        email: str,
+        ip: str,
+    ) -> dict:
         respuesta_generica = {
             "mensaje": (
-                "Si el correo existe en nuestro sistema, recibirás instrucciones "
-                "para restablecer tu contraseña."
+                "Si el correo existe en nuestro sistema, recibirás "
+                "instrucciones para restablecer tu contraseña."
             )
         }
 
-        permitido = self._verificar_limite_recuperacion(email, ip)
+        permitido = self._verificar_limite_recuperacion(
+            email,
+            ip,
+        )
 
         if not permitido:
             return respuesta_generica
@@ -256,9 +324,17 @@ class AuthServicio:
             token_version=usuario.token_version,
         )
 
-        deliver_recovery_token(usuario.email, token, jti)
+        deliver_recovery_token(
+            usuario.email,
+            token,
+            jti,
+        )
 
         return respuesta_generica
+
+    # --------------------------------------------------
+    # RESTABLECER CONTRASEÑA
+    # --------------------------------------------------
 
     def restablecer_contrasena(
         self,
@@ -268,7 +344,10 @@ class AuthServicio:
         try:
             validar_politica_contrasena(nueva_password)
         except ValueError as exc:
-            raise AuthError(str(exc), status_code=422) from exc
+            raise AuthError(
+                str(exc),
+                status_code=422,
+            ) from exc
 
         try:
             payload = decode_and_validate_token(
@@ -276,20 +355,32 @@ class AuthServicio:
                 expected_type="recovery",
             )
         except ValueError as exc:
-            raise AuthError(str(exc), status_code=401) from exc
+            raise AuthError(
+                str(exc),
+                status_code=401,
+            ) from exc
 
         try:
             jti = str(uuid.UUID(payload["jti"]))
             usuario_id = int(payload["sub"])
             version = payload["ver"]
 
-        except (KeyError, TypeError, ValueError, AttributeError) as exc:
+        except (
+            KeyError,
+            TypeError,
+            ValueError,
+            AttributeError,
+        ) as exc:
             raise AuthError(
                 "Token de recuperación malformado.",
                 status_code=401,
             ) from exc
 
-        if usuario_id <= 0 or type(version) is not int or version <= 0:
+        if (
+            usuario_id <= 0
+            or type(version) is not int
+            or version <= 0
+        ):
             raise AuthError(
                 "Token de recuperación malformado.",
                 status_code=401,
@@ -309,10 +400,19 @@ class AuthServicio:
             )
 
         if resultado == "usuario_invalido":
-            raise AuthError("Usuario no válido.", status_code=404)
+            raise AuthError(
+                "Usuario no válido.",
+                status_code=404,
+            )
 
         if resultado == "desactualizado":
             raise AuthError(
                 "Este enlace de recuperación ya no es válido.",
                 status_code=401,
+            )
+
+        if resultado != "actualizado":
+            raise AuthError(
+                "No fue posible restablecer la contraseña.",
+                status_code=400,
             )

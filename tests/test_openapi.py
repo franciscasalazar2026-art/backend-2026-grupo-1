@@ -32,6 +32,19 @@ def test_openapi_documents_routes_parameters_models_and_status_codes(client):
         ("/citas/{cita_id}", "get"): {"200", "401", "403", "404"},
         ("/citas/{cita_id}", "put"): {"200", "401", "403", "404", "409", "422"},
         ("/citas/{cita_id}", "delete"): {"204", "401", "403", "404", "409"},
+        ("/profesionales", "post"): {"201", "401", "403", "409", "422"},
+        ("/profesionales/{profesional_id}", "put"): {
+            "200", "401", "403", "404", "409", "422"
+        },
+        ("/profesionales/{profesional_id}", "delete"): {
+            "204", "401", "403", "404", "422"
+        },
+        ("/profesionales/{profesional_id}/restaurar", "patch"): {
+            "200", "401", "403", "404", "422"
+        },
+        ("/profesionales/{profesional_id}/servicios", "post"): {
+            "201", "401", "403", "404", "409", "422"
+        },
     }
 
     missing_statuses = {
@@ -53,6 +66,11 @@ def test_openapi_documents_routes_parameters_models_and_status_codes(client):
         ("/citas/{cita_id}", "get"),
         ("/citas/{cita_id}", "put"),
         ("/citas/{cita_id}", "delete"),
+        ("/profesionales", "post"),
+        ("/profesionales/{profesional_id}", "put"),
+        ("/profesionales/{profesional_id}", "delete"),
+        ("/profesionales/{profesional_id}/restaurar", "patch"),
+        ("/profesionales/{profesional_id}/servicios", "post"),
     )
     
     for path, method in bearer_operations:

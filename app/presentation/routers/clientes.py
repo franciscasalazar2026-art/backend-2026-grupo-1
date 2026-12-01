@@ -1,4 +1,4 @@
-﻿from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.application.puertos.profesional_repositorio import ConflictoRepositorio
 from app.application.services.cliente_servicio import (
@@ -7,7 +7,6 @@ from app.application.services.cliente_servicio import (
 )
 from app.domain.models import UsuarioAutenticado
 from app.presentation.dependencies import (
-    get_current_user,
     obtener_servicio_cliente,
     require_role,
 )
@@ -20,13 +19,18 @@ from app.presentation.schemas.dtos.respuesta_paginada import RespuestaPaginada
 
 router = APIRouter(prefix="/clientes", tags=["Clientes"])
 
+ROLES_CLIENTES = ("admin", "recepcionista")
+
 
 @router.get(
     "",
     response_model=RespuestaPaginada[Cliente],
     summary="Listar clientes paginados",
-    responses={401: {"description": "Credenciales ausentes o inválidas"}},
-    description="Obtiene el listado paginado de clientes registrados. Requiere estar autenticado.",
+    responses={
+        401: {"description": "Credenciales ausentes o inválidas"},
+        403: {"description": "Rol sin permiso"},
+    },
+    description="Obtiene el listado paginado de clientes. Requiere rol admin o recepcionista.",
 )
 def listar_clientes(
     limit: int = Query(
@@ -36,7 +40,7 @@ def listar_clientes(
         0, ge=0, description="Cantidad de registros a omitir desde el inicio"
     ),
     servicio: ClienteServicio = Depends(obtener_servicio_cliente),
-    _: UsuarioAutenticado = Depends(get_current_user),
+    _: UsuarioAutenticado = Depends(require_role(*ROLES_CLIENTES)),
 ):
     return servicio.listar(limite=limit, desplazamiento=offset)
 
@@ -56,7 +60,7 @@ def listar_clientes(
 def crear_cliente(
     datos: ClienteCreate,
     servicio: ClienteServicio = Depends(obtener_servicio_cliente),
-    _: UsuarioAutenticado = Depends(require_role("admin", "recepcionista")),
+    _: UsuarioAutenticado = Depends(require_role(*ROLES_CLIENTES)),
 ):
     try:
         return servicio.crear(datos.model_dump())
@@ -70,14 +74,15 @@ def crear_cliente(
     summary="Consultar cliente por ID",
     responses={
         401: {"description": "Credenciales ausentes o inválidas"},
+        403: {"description": "Rol sin permiso"},
         404: {"description": "Cliente no encontrado"},
     },
-    description="Obtiene los datos de un cliente específico mediante su identificador. Requiere autenticación.",
+    description="Obtiene los datos de un cliente específico. Requiere rol admin o recepcionista.",
 )
 def obtener_cliente(
     cliente_id: int,
     servicio: ClienteServicio = Depends(obtener_servicio_cliente),
-    _: UsuarioAutenticado = Depends(get_current_user),
+    _: UsuarioAutenticado = Depends(require_role(*ROLES_CLIENTES)),
 ):
     try:
         return servicio.obtener(cliente_id)
@@ -101,7 +106,7 @@ def actualizar_cliente(
     cliente_id: int,
     datos: ClienteUpdate,
     servicio: ClienteServicio = Depends(obtener_servicio_cliente),
-    _: UsuarioAutenticado = Depends(require_role("admin", "recepcionista")),
+    _: UsuarioAutenticado = Depends(require_role(*ROLES_CLIENTES)),
 ):
     try:
         return servicio.actualizar(
@@ -131,7 +136,7 @@ def actualizar_cliente(
 def eliminar_cliente(
     cliente_id: int,
     servicio: ClienteServicio = Depends(obtener_servicio_cliente),
-    _: UsuarioAutenticado = Depends(require_role("admin", "recepcionista")),
+    _: UsuarioAutenticado = Depends(require_role(*ROLES_CLIENTES)),
 ):
     try:
         servicio.eliminar(cliente_id)

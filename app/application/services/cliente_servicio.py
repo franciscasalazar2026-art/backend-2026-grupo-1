@@ -1,10 +1,8 @@
-﻿
 class ClienteNoEncontrado(Exception):
     pass
 
 
 class ClienteServicio:
-
     def __init__(self, repositorio):
         self.repositorio = repositorio
 
@@ -19,9 +17,7 @@ class ClienteServicio:
             "total": total,
             "pagina": desplazamiento // limite + 1,
             "limite": limite,
-            "total_paginas": (
-                (total + limite - 1) // limite if total > 0 else 0
-            ),
+            "total_paginas": ((total + limite - 1) // limite if total > 0 else 0),
         }
 
     def obtener(self, cliente_id: int):

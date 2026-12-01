@@ -1,11 +1,18 @@
-﻿from decimal import Decimal
+from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class ServicioBase(BaseModel):
-    nombre: str = Field(..., min_length=2, max_length=100, description="Nombre del servicio (ej. Corte y Peinado)")
-    descripcion: str | None = Field(None, max_length=255, description="Descripción breve del servicio")
+    nombre: str = Field(
+        ...,
+        min_length=2,
+        max_length=100,
+        description="Nombre del servicio (ej. Corte y Peinado)",
+    )
+    descripcion: str | None = Field(
+        None, max_length=255, description="Descripción breve del servicio"
+    )
     duracion_minutos: int = Field(..., gt=0, description="Duración estimada en minutos")
     precio: Decimal = Field(..., ge=0, description="Precio del servicio en pesos")
 

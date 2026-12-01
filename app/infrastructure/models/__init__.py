@@ -1,4 +1,4 @@
-﻿from app.infrastructure.models.cita import CitaORM
+from app.infrastructure.models.cita import CitaORM
 from app.infrastructure.models.cliente import ClienteORM
 from app.infrastructure.models.detalle_reserva import DetalleReservaORM
 from app.infrastructure.models.limite_recuperacion import LimiteRecuperacionORM

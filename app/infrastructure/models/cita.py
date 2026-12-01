@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String
@@ -11,12 +11,11 @@ from app.infrastructure.database import Base
 if TYPE_CHECKING:
     from app.infrastructure.models.reserva import ReservaORM
 
+
 class CitaORM(Base):
     __tablename__ = "citas"
 
-    id: Mapped[int] = mapped_column(
-        Integer, primary_key=True, index=True
-    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
 
     reserva_id: Mapped[int] = mapped_column(
         ForeignKey("reservas.id", ondelete="CASCADE"),
@@ -31,18 +30,14 @@ class CitaORM(Base):
         index=True,
     )
 
-    motivo: Mapped[str] = mapped_column(
-        String(200), nullable=False
-    )
+    motivo: Mapped[str] = mapped_column(String(200), nullable=False)
 
     estado: Mapped[EstadoCita] = mapped_column(
         SQLAlchemyEnum(
             EstadoCita,
             name="estado_cita",
             native_enum=False,
-            values_callable=lambda enum_cls: [
-                estado.value for estado in enum_cls
-            ],
+            values_callable=lambda enum_cls: [estado.value for estado in enum_cls],
         ),
         nullable=False,
         default=EstadoCita.PENDIENTE,

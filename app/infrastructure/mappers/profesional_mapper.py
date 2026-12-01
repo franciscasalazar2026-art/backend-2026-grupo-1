@@ -1,10 +1,8 @@
-
 from app.domain.entities.profesional import Profesional
 from app.infrastructure.models.profesional import ProfesionalORM
 
 
 class ProfesionalMapper:
-
     @staticmethod
     def a_entidad(modelo: ProfesionalORM) -> Profesional:
         return Profesional(

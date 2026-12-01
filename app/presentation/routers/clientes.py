@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.application.puertos.profesional_repositorio import ConflictoRepositorio
@@ -66,9 +65,7 @@ def crear_cliente(
     try:
         return servicio.crear(datos.model_dump())
     except ConflictoRepositorio as error:
-        raise HTTPException(
-            409, detail="El correo ya está registrado."
-        ) from error
+        raise HTTPException(409, detail="El correo ya está registrado.") from error
 
 
 @router.get(
@@ -90,9 +87,7 @@ def obtener_cliente(
     try:
         return servicio.obtener(cliente_id)
     except ClienteNoEncontrado as error:
-        raise HTTPException(
-            404, detail="Cliente no encontrado."
-        ) from error
+        raise HTTPException(404, detail="Cliente no encontrado.") from error
 
 
 @router.put(
@@ -119,17 +114,11 @@ def actualizar_cliente(
             datos.model_dump(exclude_unset=True),
         )
     except ClienteNoEncontrado as error:
-        raise HTTPException(
-            404, detail="Cliente no encontrado."
-        ) from error
+        raise HTTPException(404, detail="Cliente no encontrado.") from error
     except ConflictoRepositorio as error:
-        raise HTTPException(
-            409, detail="No se pudo actualizar el cliente."
-        ) from error
+        raise HTTPException(409, detail="No se pudo actualizar el cliente.") from error
     except ValueError as error:
-        raise HTTPException(
-            422, detail=str(error)
-        ) from error
+        raise HTTPException(422, detail=str(error)) from error
 
 
 @router.delete(
@@ -152,9 +141,7 @@ def eliminar_cliente(
     try:
         servicio.eliminar(cliente_id)
     except ClienteNoEncontrado as error:
-        raise HTTPException(
-            404, detail="Cliente no encontrado."
-        ) from error
+        raise HTTPException(404, detail="Cliente no encontrado.") from error
     except ConflictoRepositorio as error:
         raise HTTPException(
             409,

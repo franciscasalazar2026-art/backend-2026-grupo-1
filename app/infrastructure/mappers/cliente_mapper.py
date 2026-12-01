@@ -1,10 +1,8 @@
-
 from app.domain.entities.cliente import Cliente
 from app.infrastructure.models.cliente import ClienteORM
 
 
 class ClienteMapper:
-
     @staticmethod
     def a_entidad(modelo: ClienteORM) -> Cliente:
         return Cliente(

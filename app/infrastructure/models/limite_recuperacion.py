@@ -13,17 +13,13 @@ class LimiteRecuperacionORM(Base):
 
     tipo: Mapped[str] = mapped_column(String(10), nullable=False)
 
-    identificador_hash: Mapped[str] = mapped_column(
-        String(64), nullable=False
-    )
+    identificador_hash: Mapped[str] = mapped_column(String(64), nullable=False)
 
     ventana_inicio: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )
 
-    cantidad: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=1
-    )
+    cantidad: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 
     actualizado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False

@@ -104,9 +104,7 @@ def test_profesional_duplicate_email_is_rejected_on_create_and_update(admin_clie
         ("POST", "/servicios", {"servicio_id": 1}),
     ],
 )
-def test_missing_professional_returns_not_found(
-    admin_client, method, suffix, body
-):
+def test_missing_professional_returns_not_found(admin_client, method, suffix, body):
     response = admin_client.request(
         method,
         f"/profesionales/98765{suffix}",
@@ -114,6 +112,7 @@ def test_missing_professional_returns_not_found(
     )
 
     assert response.status_code == 404, response.text
+
 
 def test_rejects_assignment_for_invalid_service_or_inactive_professional(
     admin_client, agenda_ids
@@ -125,14 +124,16 @@ def test_rejects_assignment_for_invalid_service_or_inactive_professional(
         admin_client.post(
             assignment_path,
             json={"servicio_id": True},
-        ).status_code == 422
+        ).status_code
+        == 422
     )
 
     assert (
         admin_client.post(
             assignment_path,
             json={"servicio_id": 98765},
-        ).status_code == 404
+        ).status_code
+        == 404
     )
 
     assert admin_client.delete(path).status_code == 204
@@ -141,5 +142,6 @@ def test_rejects_assignment_for_invalid_service_or_inactive_professional(
         admin_client.post(
             assignment_path,
             json={"servicio_id": agenda_ids["servicio_id"]},
-        ).status_code == 404
+        ).status_code
+        == 404
     )

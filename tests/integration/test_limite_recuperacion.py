@@ -1,4 +1,3 @@
-
 import pytest
 from sqlalchemy.orm import Session
 
@@ -46,26 +45,18 @@ def test_identificadores_distintos_tienen_contadores_independientes(
     with Session(postgres_engine) as db:
         repo = LimiteRecuperacionRepository(db)
 
-        assert repo.registrar_intento(
-            "correo", "hash_uno", 1
-        ) is True
+        assert repo.registrar_intento("correo", "hash_uno", 1) is True
 
-        assert repo.registrar_intento(
-            "correo", "hash_dos", 1
-        ) is True
+        assert repo.registrar_intento("correo", "hash_dos", 1) is True
 
 
 def test_correo_e_ip_tienen_contadores_independientes(postgres_engine):
     with Session(postgres_engine) as db:
         repo = LimiteRecuperacionRepository(db)
 
-        assert repo.registrar_intento(
-            "correo", "hash_compartido", 1
-        ) is True
+        assert repo.registrar_intento("correo", "hash_compartido", 1) is True
 
-        assert repo.registrar_intento(
-            "ip", "hash_compartido", 1
-        ) is True
+        assert repo.registrar_intento("ip", "hash_compartido", 1) is True
 
 
 def test_rechaza_tipo_de_identificador_invalido(postgres_engine):
@@ -73,18 +64,14 @@ def test_rechaza_tipo_de_identificador_invalido(postgres_engine):
         repo = LimiteRecuperacionRepository(db)
 
         with pytest.raises(ValueError):
-            repo.registrar_intento(
-                "usuario", "hash_invalido", 3
-            )
+            repo.registrar_intento("usuario", "hash_invalido", 3)
 
 
 @pytest.mark.parametrize(
     ("limite", "ventana"),
     [(0, 15), (-1, 15), (3, 0), (3, -1)],
 )
-def test_rechaza_limites_y_ventanas_invalidas(
-    postgres_engine, limite, ventana
-):
+def test_rechaza_limites_y_ventanas_invalidas(postgres_engine, limite, ventana):
     with Session(postgres_engine) as db:
         repo = LimiteRecuperacionRepository(db)
 

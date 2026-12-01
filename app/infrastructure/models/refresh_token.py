@@ -1,4 +1,4 @@
-﻿from datetime import UTC, datetime
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
@@ -15,9 +15,14 @@ class RefreshTokenORM(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     usuario_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer,
+        ForeignKey("usuarios.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
-    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    token_hash: Mapped[str] = mapped_column(
+        String(64), nullable=False, unique=True, index=True
+    )
     familia_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     revocado: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     expira_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
@@ -25,4 +30,6 @@ class RefreshTokenORM(Base):
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC)
     )
 
-    usuario: Mapped["UsuarioORM"] = relationship("UsuarioORM", back_populates="refresh_tokens")
+    usuario: Mapped["UsuarioORM"] = relationship(
+        "UsuarioORM", back_populates="refresh_tokens"
+    )

@@ -1,4 +1,4 @@
-﻿from datetime import date, time
+from datetime import date, time
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -20,7 +20,9 @@ class CitaCreate(BaseModel):
 
     fecha: date = Field(..., description="Fecha de la cita (YYYY-MM-DD)")
     hora: time = Field(..., description="Hora de inicio (HH:MM:SS)")
-    motivo: str = Field(..., min_length=3, max_length=200, description="Motivo de la cita")
+    motivo: str = Field(
+        ..., min_length=3, max_length=200, description="Motivo de la cita"
+    )
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -38,9 +40,7 @@ class CitaCreate(BaseModel):
     def asegurar_servicios(self):
         if not self.servicios:
             if self.servicio_id is None or self.profesional_id is None:
-                raise ValueError(
-                    "Debes indicar al menos un servicio y su profesional."
-                )
+                raise ValueError("Debes indicar al menos un servicio y su profesional.")
 
             self.servicios = [
                 ServicioCitaCreate(

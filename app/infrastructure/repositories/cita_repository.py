@@ -1,4 +1,3 @@
-
 from datetime import datetime, timedelta
 
 from sqlalchemy import func, select
@@ -20,7 +19,6 @@ from app.infrastructure.models import (
 
 
 class CitaRepository(CitaRepositorio):
-
     def __init__(self, db: Session):
         self.db = db
 
@@ -38,9 +36,7 @@ class CitaRepository(CitaRepositorio):
 
     def _buscar_modelo(self, cita_id: int):
         consulta = (
-            select(CitaORM)
-            .options(*self._opciones_cita())
-            .where(CitaORM.id == cita_id)
+            select(CitaORM).options(*self._opciones_cita()).where(CitaORM.id == cita_id)
         )
 
         return self.db.scalars(consulta).unique().first()
@@ -54,36 +50,36 @@ class CitaRepository(CitaRepositorio):
         for detalle in detalles:
             relacion = detalle.profesional_servicio
 
-            servicios.append({
-                "servicio_id": relacion.servicio.id,
-                "servicio_nombre": relacion.servicio.nombre,
-                "profesional_id": relacion.profesional.id,
-                "profesional_nombre": relacion.profesional.nombre,
-                "fecha_hora_inicio": detalle.fecha_hora_inicio,
-                "duracion_minutos": detalle.duracion_minutos,
-                "precio": detalle.precio,
-            })
+            servicios.append(
+                {
+                    "servicio_id": relacion.servicio.id,
+                    "servicio_nombre": relacion.servicio.nombre,
+                    "profesional_id": relacion.profesional.id,
+                    "profesional_nombre": relacion.profesional.nombre,
+                    "fecha_hora_inicio": detalle.fecha_hora_inicio,
+                    "duracion_minutos": detalle.duracion_minutos,
+                    "precio": detalle.precio,
+                }
+            )
 
-        return CitaMapper.a_entidad({
-            "id": cita.id,
-            "cliente_id": reserva.cliente_id,
-            "fecha_hora": cita.fecha_hora,
-            "motivo": cita.motivo,
-            "estado": cita.estado,
-            "servicios": servicios,
-        })
+        return CitaMapper.a_entidad(
+            {
+                "id": cita.id,
+                "cliente_id": reserva.cliente_id,
+                "fecha_hora": cita.fecha_hora,
+                "motivo": cita.motivo,
+                "estado": cita.estado,
+                "servicios": servicios,
+            }
+        )
 
     def _validar_fecha_futura(self, fecha):
         ahora = (
-            datetime.now(fecha.tzinfo)
-            if fecha.tzinfo is not None
-            else datetime.now()
+            datetime.now(fecha.tzinfo) if fecha.tzinfo is not None else datetime.now()
         )
 
         if fecha <= ahora:
-            raise ValueError(
-                "No se puede agendar una cita en el pasado."
-            )
+            raise ValueError("No se puede agendar una cita en el pasado.")
 
     def _esta_cancelada(self, estado):
         valor = str(getattr(estado, "value", estado)).lower()
@@ -108,20 +104,13 @@ class CitaRepository(CitaRepositorio):
             )
             .join(
                 ProfesionalServicioORM,
-                DetalleReservaORM.profesional_servicio_id
-                == ProfesionalServicioORM.id,
+                DetalleReservaORM.profesional_servicio_id == ProfesionalServicioORM.id,
             )
-            .where(
-                ProfesionalServicioORM.profesional_id == profesional_id
-            )
+            .where(ProfesionalServicioORM.profesional_id == profesional_id)
         )
 
         for detalle, cita in self.db.execute(consulta):
-
-            if (
-                excluir_cita_id is not None
-                and cita.id == excluir_cita_id
-            ):
+            if excluir_cita_id is not None and cita.id == excluir_cita_id:
                 continue
 
             if self._esta_cancelada(cita.estado):
@@ -135,32 +124,15 @@ class CitaRepository(CitaRepositorio):
             inicio_nuevo = inicio
             fin_nuevo = fin
 
-            if (
-                inicio_existente.tzinfo is None
-                and inicio_nuevo.tzinfo is not None
-            ):
-                inicio_existente = inicio_existente.replace(
-                    tzinfo=inicio_nuevo.tzinfo
-                )
-                fin_existente = fin_existente.replace(
-                    tzinfo=inicio_nuevo.tzinfo
-                )
+            if inicio_existente.tzinfo is None and inicio_nuevo.tzinfo is not None:
+                inicio_existente = inicio_existente.replace(tzinfo=inicio_nuevo.tzinfo)
+                fin_existente = fin_existente.replace(tzinfo=inicio_nuevo.tzinfo)
 
-            elif (
-                inicio_existente.tzinfo is not None
-                and inicio_nuevo.tzinfo is None
-            ):
-                inicio_nuevo = inicio_nuevo.replace(
-                    tzinfo=inicio_existente.tzinfo
-                )
-                fin_nuevo = fin_nuevo.replace(
-                    tzinfo=inicio_existente.tzinfo
-                )
+            elif inicio_existente.tzinfo is not None and inicio_nuevo.tzinfo is None:
+                inicio_nuevo = inicio_nuevo.replace(tzinfo=inicio_existente.tzinfo)
+                fin_nuevo = fin_nuevo.replace(tzinfo=inicio_existente.tzinfo)
 
-            if (
-                inicio_nuevo < fin_existente
-                and inicio_existente < fin_nuevo
-            ):
+            if inicio_nuevo < fin_existente and inicio_existente < fin_nuevo:
                 return True
 
         return False
@@ -178,9 +150,7 @@ class CitaRepository(CitaRepositorio):
         if estado is not None:
             filtros.append(CitaORM.estado == estado)
 
-        total = self.db.scalar(
-            select(func.count(CitaORM.id)).where(*filtros)
-        ) or 0
+        total = self.db.scalar(select(func.count(CitaORM.id)).where(*filtros)) or 0
 
         campos = {
             "id": CitaORM.id,
@@ -193,11 +163,7 @@ class CitaRepository(CitaRepositorio):
             CitaORM.fecha_hora,
         )
 
-        campo = (
-            campo.desc()
-            if direccion == "desc"
-            else campo.asc()
-        )
+        campo = campo.desc() if direccion == "desc" else campo.asc()
 
         consulta = (
             select(CitaORM)
@@ -210,10 +176,7 @@ class CitaRepository(CitaRepositorio):
 
         modelos = self.db.scalars(consulta).unique().all()
 
-        return [
-            self._convertir(cita)
-            for cita in modelos
-        ], total
+        return [self._convertir(cita) for cita in modelos], total
 
     def obtener(self, cita_id: int):
         modelo = self._buscar_modelo(cita_id)
@@ -230,9 +193,7 @@ class CitaRepository(CitaRepositorio):
         )
 
         if cliente is None or not cliente.activo:
-            raise ValueError(
-                "El cliente no existe o está inactivo."
-            )
+            raise ValueError("El cliente no existe o está inactivo.")
 
         fecha = datetime.combine(
             datos["fecha"],
@@ -245,7 +206,6 @@ class CitaRepository(CitaRepositorio):
         hora_actual = fecha
 
         for item in datos["servicios"]:
-
             servicio = self.db.get(
                 ServicioORM,
                 item["servicio_id"],
@@ -257,32 +217,22 @@ class CitaRepository(CitaRepositorio):
             )
 
             if servicio is None or not servicio.activo:
-                raise ValueError(
-                    "El servicio no existe o está inactivo."
-                )
+                raise ValueError("El servicio no existe o está inactivo.")
 
             if profesional is None or not profesional.activo:
-                raise ValueError(
-                    "El profesional no existe o está inactivo."
-                )
+                raise ValueError("El profesional no existe o está inactivo.")
 
             relacion = self.db.scalar(
                 select(ProfesionalServicioORM).where(
-                    ProfesionalServicioORM.profesional_id
-                    == profesional.id,
-                    ProfesionalServicioORM.servicio_id
-                    == servicio.id,
+                    ProfesionalServicioORM.profesional_id == profesional.id,
+                    ProfesionalServicioORM.servicio_id == servicio.id,
                 )
             )
 
             if relacion is None:
-                raise ValueError(
-                    "El profesional no tiene asociado el servicio."
-                )
+                raise ValueError("El profesional no tiene asociado el servicio.")
 
-            fin_servicio = hora_actual + timedelta(
-                minutes=servicio.duracion_minutos
-            )
+            fin_servicio = hora_actual + timedelta(minutes=servicio.duracion_minutos)
 
             if self._tiene_conflicto(
                 profesional.id,
@@ -293,22 +243,17 @@ class CitaRepository(CitaRepositorio):
                     "El profesional ya tiene una atención en ese horario."
                 )
 
-            servicios_validados.append(
-                (relacion, servicio, hora_actual)
-            )
+            servicios_validados.append((relacion, servicio, hora_actual))
 
             hora_actual = fin_servicio
 
         try:
-            reserva = ReservaORM(
-                cliente_id=cliente.id
-            )
+            reserva = ReservaORM(cliente_id=cliente.id)
 
             self.db.add(reserva)
             self.db.flush()
 
             for relacion, servicio, hora_inicio in servicios_validados:
-
                 self.db.add(
                     DetalleReservaORM(
                         reserva_id=reserva.id,
@@ -340,9 +285,7 @@ class CitaRepository(CitaRepositorio):
         except IntegrityError as error:
             self.db.rollback()
 
-            raise RuntimeError(
-                "Conflicto al registrar la cita."
-            ) from error
+            raise RuntimeError("Conflicto al registrar la cita.") from error
 
     def actualizar(self, cita, cambios: dict):
         modelo = self._buscar_modelo(cita.id)
@@ -352,16 +295,11 @@ class CitaRepository(CitaRepositorio):
 
         # ACTUALIZAR FECHA Y HORA
         if "fecha" in cambios or "hora" in cambios:
-
             if "fecha" in cambios and cambios["fecha"] is None:
-                raise ValueError(
-                    "La fecha no puede ser nula."
-                )
+                raise ValueError("La fecha no puede ser nula.")
 
             if "hora" in cambios and cambios["hora"] is None:
-                raise ValueError(
-                    "La hora no puede ser nula."
-                )
+                raise ValueError("La hora no puede ser nula.")
 
             fecha_actual = modelo.fecha_hora.date()
             hora_actual = modelo.fecha_hora.time()
@@ -390,14 +328,9 @@ class CitaRepository(CitaRepositorio):
                 modelo.reserva.detalles,
                 key=lambda d: d.id,
             ):
+                fin = hora_inicio + timedelta(minutes=detalle.duracion_minutos)
 
-                fin = hora_inicio + timedelta(
-                    minutes=detalle.duracion_minutos
-                )
-
-                profesional_id = (
-                    detalle.profesional_servicio.profesional_id
-                )
+                profesional_id = detalle.profesional_servicio.profesional_id
 
                 if self._tiene_conflicto(
                     profesional_id,
@@ -406,13 +339,10 @@ class CitaRepository(CitaRepositorio):
                     excluir_cita_id=modelo.id,
                 ):
                     raise RuntimeError(
-                        "El nuevo horario entra en conflicto "
-                        "con otra atención."
+                        "El nuevo horario entra en conflicto con otra atención."
                     )
 
-                horarios.append(
-                    (detalle, hora_inicio)
-                )
+                horarios.append((detalle, hora_inicio))
 
                 hora_inicio = fin
 
@@ -423,23 +353,17 @@ class CitaRepository(CitaRepositorio):
 
         # ACTUALIZAR MOTIVO
         if "motivo" in cambios:
-
             if cambios["motivo"] is None:
-                raise ValueError(
-                    "El motivo no puede ser nulo."
-                )
+                raise ValueError("El motivo no puede ser nulo.")
 
             modelo.motivo = cambios["motivo"]
 
         # ACTUALIZAR ESTADO
         if "estado" in cambios:
-
             nuevo_estado = cambios["estado"]
 
             if nuevo_estado is None:
-                raise ValueError(
-                    "El estado no puede ser nulo."
-                )
+                raise ValueError("El estado no puede ser nulo.")
 
             transiciones = {
                 EstadoCita.PENDIENTE: {
@@ -456,10 +380,7 @@ class CitaRepository(CitaRepositorio):
 
             actual = modelo.estado
 
-            if (
-                nuevo_estado != actual
-                and nuevo_estado not in transiciones[actual]
-            ):
+            if nuevo_estado != actual and nuevo_estado not in transiciones[actual]:
                 raise ValueError(
                     f"No se permite cambiar el estado de "
                     f"'{actual.value}' a '{nuevo_estado.value}'."
@@ -477,9 +398,7 @@ class CitaRepository(CitaRepositorio):
         except IntegrityError as error:
             self.db.rollback()
 
-            raise RuntimeError(
-                "Conflicto al actualizar la cita."
-            ) from error
+            raise RuntimeError("Conflicto al actualizar la cita.") from error
 
     def eliminar(self, cita):
         modelo = self._buscar_modelo(cita.id)

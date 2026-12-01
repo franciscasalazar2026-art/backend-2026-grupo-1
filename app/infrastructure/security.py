@@ -20,9 +20,7 @@ def obtener_secreto_jwt() -> str:
         )
 
     if len(secreto.encode("utf-8")) < 32:
-        raise RuntimeError(
-            "JWT_SECRET_KEY debe contener al menos 32 bytes."
-        )
+        raise RuntimeError("JWT_SECRET_KEY debe contener al menos 32 bytes.")
 
     return secreto
 
@@ -34,21 +32,18 @@ JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 if JWT_ALGORITHM != "HS256":
     raise RuntimeError("JWT_ALGORITHM debe ser HS256.")
 
-ACCESS_TOKEN_EXPIRE_MINUTES = int(
-    os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15")
-)
-REFRESH_TOKEN_EXPIRE_DAYS = int(
-    os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7")
-)
-RECOVERY_TOKEN_EXPIRE_MINUTES = int(
-    os.getenv("RECOVERY_TOKEN_EXPIRE_MINUTES", "10")
-)
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15"))
+REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
+RECOVERY_TOKEN_EXPIRE_MINUTES = int(os.getenv("RECOVERY_TOKEN_EXPIRE_MINUTES", "10"))
 
-if min(
-    ACCESS_TOKEN_EXPIRE_MINUTES,
-    REFRESH_TOKEN_EXPIRE_DAYS,
-    RECOVERY_TOKEN_EXPIRE_MINUTES,
-) <= 0:
+if (
+    min(
+        ACCESS_TOKEN_EXPIRE_MINUTES,
+        REFRESH_TOKEN_EXPIRE_DAYS,
+        RECOVERY_TOKEN_EXPIRE_MINUTES,
+    )
+    <= 0
+):
     raise RuntimeError("Los tiempos de expiración deben ser mayores que cero.")
 
 

@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import DateTime, ForeignKey, Integer, func
@@ -15,9 +15,7 @@ if TYPE_CHECKING:
 class ReservaORM(Base):
     __tablename__ = "reservas"
 
-    id: Mapped[int] = mapped_column(
-        Integer, primary_key=True, index=True
-    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
 
     cliente_id: Mapped[int] = mapped_column(
         ForeignKey("clientes.id"),

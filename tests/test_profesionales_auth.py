@@ -11,9 +11,7 @@ import pytest
         ("POST", "/profesionales/1/servicios"),
     ],
 )
-def test_operaciones_administrativas_requieren_autenticacion(
-    client, method, path
-):
+def test_operaciones_administrativas_requieren_autenticacion(client, method, path):
     response = client.request(
         method,
         path,

@@ -1,4 +1,3 @@
-
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -16,7 +15,6 @@ from app.infrastructure.models import (
 
 
 class ProfesionalRepository(ProfesionalRepositorio):
-
     def __init__(self, db: Session):
         self.db = db
 
@@ -33,9 +31,7 @@ class ProfesionalRepository(ProfesionalRepositorio):
             consulta = consulta.filter(ProfesionalORM.activo.is_(True))
 
         if buscar:
-            consulta = consulta.filter(
-                ProfesionalORM.nombre.ilike(f"%{buscar}%")
-            )
+            consulta = consulta.filter(ProfesionalORM.nombre.ilike(f"%{buscar}%"))
 
         total = consulta.count()
 
@@ -46,10 +42,7 @@ class ProfesionalRepository(ProfesionalRepositorio):
             .all()
         )
 
-        profesionales = [
-            ProfesionalMapper.a_entidad(modelo)
-            for modelo in modelos
-        ]
+        profesionales = [ProfesionalMapper.a_entidad(modelo) for modelo in modelos]
 
         return profesionales, total
 

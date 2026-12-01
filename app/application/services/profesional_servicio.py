@@ -1,4 +1,3 @@
-﻿
 from math import ceil
 
 from app.application.puertos.profesional_repositorio import (
@@ -20,7 +19,6 @@ class ServicioNoEncontrado(Exception):
 
 
 class ServicioProfesional:
-
     def __init__(self, repositorio: ProfesionalRepositorio):
         self.repositorio = repositorio
 
@@ -50,9 +48,7 @@ class ServicioProfesional:
         try:
             return self.repositorio.crear(datos)
         except ConflictoRepositorio as error:
-            raise ValueError(
-                "El correo del profesional ya está registrado."
-            ) from error
+            raise ValueError("El correo del profesional ya está registrado.") from error
 
     def obtener(self, profesional_id: int):
         profesional = self.repositorio.obtener(profesional_id)
@@ -74,9 +70,7 @@ class ServicioProfesional:
                 cambios,
             )
         except ConflictoRepositorio as error:
-            raise ValueError(
-                "No se pudo actualizar el profesional."
-            ) from error
+            raise ValueError("No se pudo actualizar el profesional.") from error
 
     def desactivar(self, profesional_id: int):
         profesional = self.obtener(profesional_id)
@@ -105,9 +99,7 @@ class ServicioProfesional:
             or isinstance(servicio_id, bool)
             or servicio_id <= 0
         ):
-            raise ValueError(
-                "servicio_id debe ser un entero positivo."
-            )
+            raise ValueError("servicio_id debe ser un entero positivo.")
 
         servicio = self.repositorio.obtener_servicio(servicio_id)
 

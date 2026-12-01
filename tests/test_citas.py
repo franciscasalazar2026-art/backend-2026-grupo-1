@@ -22,7 +22,6 @@ def autenticar_pruebas_de_citas(admin_client):
     return admin_client
 
 
-
 def horario_futuro(dias=3):
     return datetime.combine(datetime.now().date() + timedelta(days=dias), time(10))
 

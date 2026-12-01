@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.application.services.cita_servicio import (
@@ -37,11 +36,19 @@ ROLES_AGENDA = ("admin", "recepcionista")
     description="Obtiene un listado paginado de citas. Requiere rol admin o recepcionista.",
 )
 def listar_citas(
-    estado: EstadoCita | None = Query(None, description="Filtrar por estado de la cita"),
-    ordenar_por: str = Query("fecha_hora", description="Campo de ordenamiento: fecha_hora, id o estado"),
-    direccion: str = Query("asc", pattern="^(asc|desc)$", description="Dirección: asc o desc"),
+    estado: EstadoCita | None = Query(
+        None, description="Filtrar por estado de la cita"
+    ),
+    ordenar_por: str = Query(
+        "fecha_hora", description="Campo de ordenamiento: fecha_hora, id o estado"
+    ),
+    direccion: str = Query(
+        "asc", pattern="^(asc|desc)$", description="Dirección: asc o desc"
+    ),
     pagina: int = Query(1, ge=1, description="Número de página (inicia en 1)"),
-    limite: int = Query(10, ge=1, le=100, description="Cantidad de elementos por página"),
+    limite: int = Query(
+        10, ge=1, le=100, description="Cantidad de elementos por página"
+    ),
     servicio: CitaServicio = Depends(obtener_servicio_cita),
     _: UsuarioAutenticado = Depends(require_role(*ROLES_AGENDA)),
 ):

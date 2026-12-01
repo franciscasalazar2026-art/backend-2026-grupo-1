@@ -1,6 +1,5 @@
 """Shared isolated database and API fixtures for backend tests."""
 
-
 import os
 from collections.abc import Iterator
 

@@ -53,9 +53,7 @@ def _esperar_url(proceso: subprocess.Popen, log: Path) -> str:
         if match:
             return match.group(1)
         sleep(0.05)
-    pytest.fail(
-        f"Uvicorn no abrió un puerto local en {espera:g} segundos. Log: {log}"
-    )
+    pytest.fail(f"Uvicorn no abrió un puerto local en {espera:g} segundos. Log: {log}")
 
 
 @pytest.fixture

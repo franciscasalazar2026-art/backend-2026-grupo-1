@@ -1,4 +1,3 @@
-﻿
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.application.services.auth_servicio import AuthError, AuthServicio

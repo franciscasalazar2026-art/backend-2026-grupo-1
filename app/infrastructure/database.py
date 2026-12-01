@@ -1,4 +1,4 @@
-﻿import os
+import os
 from collections.abc import Generator
 from pathlib import Path
 
@@ -24,9 +24,7 @@ else:
     missing = [key for key in required if not os.getenv(key)]
 
     if missing:
-        raise RuntimeError(
-            "Faltan variables de entorno en .env: " + ", ".join(missing)
-        )
+        raise RuntimeError("Faltan variables de entorno en .env: " + ", ".join(missing))
 
     DATABASE_URL = URL.create(
         drivername="postgresql+psycopg2",

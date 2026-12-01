@@ -1,14 +1,19 @@
-﻿
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.presentation.schemas.dtos.cliente_dto import EmailFlexible
 
 
 class ProfesionalBase(BaseModel):
-    nombre: str = Field(..., min_length=2, max_length=100, description="Nombre del profesional")
-    especialidad: str = Field(..., min_length=2, max_length=100, description="Especialidad principal")
+    nombre: str = Field(
+        ..., min_length=2, max_length=100, description="Nombre del profesional"
+    )
+    especialidad: str = Field(
+        ..., min_length=2, max_length=100, description="Especialidad principal"
+    )
     email: EmailFlexible = Field(..., description="Correo electrónico del profesional")
-    telefono: str = Field(..., min_length=8, max_length=15, description="Teléfono de contacto")
+    telefono: str = Field(
+        ..., min_length=8, max_length=15, description="Teléfono de contacto"
+    )
 
 
 class ProfesionalCreate(ProfesionalBase):

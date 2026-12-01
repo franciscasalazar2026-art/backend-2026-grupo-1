@@ -81,7 +81,6 @@ def test_recepcionista_updates_and_deletes_cliente(client, auth_headers):
     assert client.get(path, headers=headers).status_code == 404
 
 
-
 def test_cliente_cannot_read_or_write_clientes(client, auth_headers):
     payload = cliente_payload()
     admin = auth_headers("admin")
@@ -101,23 +100,28 @@ def test_cliente_cannot_read_or_write_clientes(client, auth_headers):
     assert client.get(path, headers=cliente).status_code == 403
 
     # no puede crear, modificar ni eliminar.
-    assert client.post(
-        "/clientes",
-        json=cliente_payload(email="otro@example.com"),
-        headers=cliente,
-    ).status_code == 403
+    assert (
+        client.post(
+            "/clientes",
+            json=cliente_payload(email="otro@example.com"),
+            headers=cliente,
+        ).status_code
+        == 403
+    )
 
-    assert client.put(
-        path,
-        json={"telefono": "987654321"},
-        headers=cliente,
-    ).status_code == 403
+    assert (
+        client.put(
+            path,
+            json={"telefono": "987654321"},
+            headers=cliente,
+        ).status_code
+        == 403
+    )
 
     assert client.delete(path, headers=cliente).status_code == 403
 
     # Administrador conserva acceso.
     assert client.get(path, headers=admin).status_code == 200
-
 
 
 def test_update_cliente_duplicate_email_does_not_replace_old_value(admin_client):

@@ -10,7 +10,7 @@ from app.presentation.routers import (
 )
 
 app = FastAPI(
-    title="API REST - Sistema de Gestión de Citas",
+    title="API REST - Sistema de Gestión de Citas para Salón de Belleza",
     description=(
         "API Backend para la gestión de clientes, citas, servicios y profesionales "
         "con autenticación JWT, control de roles y recuperación de contraseña."
@@ -31,3 +31,4 @@ app.include_router(clientes.router)
 app.include_router(citas.router)
 app.include_router(servicios.router)
 app.include_router(profesionales.router)
+

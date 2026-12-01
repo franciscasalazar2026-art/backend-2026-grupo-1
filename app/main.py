@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI
 
 from app.presentation.exception_handlers import registrar_manejadores_errores
 from app.presentation.routers import (

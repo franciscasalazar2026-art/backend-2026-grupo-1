@@ -1,4 +1,4 @@
-﻿from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -69,6 +69,7 @@ def obtener_servicio_cita(
     repositorio = CitaRepository(db)
     return CitaServicio(repositorio)
 
+
 def obtener_servicio_auth(
     db: Session = Depends(get_db),
 ) -> AuthServicio:
@@ -131,6 +132,7 @@ def get_current_user(
 
 def require_role(*roles_permitidos: str):
     """Verifica que el usuario autenticado posea alguno de los roles permitidos (403 si no)."""
+
     def _verificar_rol(
         usuario_actual: UsuarioORM = Depends(get_current_user),
     ) -> UsuarioORM:

@@ -8,7 +8,6 @@ from app.infrastructure.models import ClienteORM
 
 
 class ClienteRepository(ClienteRepositorio):
-
     def __init__(self, db: Session):
         self.db = db
 
@@ -18,16 +17,10 @@ class ClienteRepository(ClienteRepositorio):
         total = consulta.count()
 
         modelos = (
-            consulta.order_by(ClienteORM.id)
-            .offset(desplazamiento)
-            .limit(limite)
-            .all()
+            consulta.order_by(ClienteORM.id).offset(desplazamiento).limit(limite).all()
         )
 
-        clientes = [
-            ClienteMapper.a_entidad(modelo)
-            for modelo in modelos
-        ]
+        clientes = [ClienteMapper.a_entidad(modelo) for modelo in modelos]
 
         return clientes, total
 

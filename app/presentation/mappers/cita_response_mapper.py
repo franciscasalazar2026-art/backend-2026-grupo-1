@@ -1,6 +1,4 @@
-
 class CitaResponseMapper:
-
     @staticmethod
     def a_respuesta(cita):
         servicios = [
@@ -21,7 +19,9 @@ class CitaResponseMapper:
             "id": cita.id,
             "cliente_id": cita.cliente_id,
             "servicio_id": servicios[0]["servicio_id"] if len(servicios) == 1 else None,
-            "profesional_id": servicios[0]["profesional_id"] if len(servicios) == 1 else None,
+            "profesional_id": servicios[0]["profesional_id"]
+            if len(servicios) == 1
+            else None,
             "fecha": cita.fecha_hora.date(),
             "hora": cita.fecha_hora.time(),
             "motivo": cita.motivo,

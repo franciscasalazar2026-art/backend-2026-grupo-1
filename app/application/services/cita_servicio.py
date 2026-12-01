@@ -1,4 +1,3 @@
-﻿
 from math import ceil
 
 from app.application.puertos.cita_repositorio import CitaRepositorio
@@ -9,7 +8,6 @@ class CitaNoEncontrada(Exception):
 
 
 class CitaServicio:
-
     def __init__(self, repositorio: CitaRepositorio):
         self.repositorio = repositorio
 

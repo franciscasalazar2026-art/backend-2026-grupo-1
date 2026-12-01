@@ -1,10 +1,8 @@
-
 from app.domain.entities.cita import Cita
 from app.domain.entities.detalle_cita import DetalleCita
 
 
 class CitaMapper:
-
     @staticmethod
     def a_entidad(datos: dict) -> Cita:
         servicios = [

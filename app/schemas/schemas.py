@@ -12,7 +12,9 @@ _EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 def _validar_email_flexible(value: str) -> str:
     limpio = value.strip().lower()
     if not _EMAIL_REGEX.match(limpio):
-        raise ValueError("El correo electrónico debe tener un formato válido (ej. usuario@dominio.cl).")
+        raise ValueError(
+            "El correo electrónico debe tener un formato válido (ej. usuario@dominio.cl)."
+        )
     return limpio
 
 
@@ -21,9 +23,15 @@ EmailFlexible = Annotated[str, AfterValidator(_validar_email_flexible)]
 
 # --- CLIENTES ---
 class ClienteBase(BaseModel):
-    nombre: str = Field(..., min_length=2, max_length=100, description="Nombre completo del cliente")
-    email: EmailFlexible = Field(..., description="Correo electrónico del cliente (acepta dominios .test)")
-    telefono: str = Field(..., min_length=8, max_length=15, description="Teléfono de contacto")
+    nombre: str = Field(
+        ..., min_length=2, max_length=100, description="Nombre completo del cliente"
+    )
+    email: EmailFlexible = Field(
+        ..., description="Correo electrónico del cliente (acepta dominios .test)"
+    )
+    telefono: str = Field(
+        ..., min_length=8, max_length=15, description="Teléfono de contacto"
+    )
 
 
 class ClienteCreate(ClienteBase):
@@ -102,9 +110,7 @@ class CitaCreate(BaseModel):
     def asegurar_servicios(self):
         if not self.servicios:
             if self.servicio_id is None or self.profesional_id is None:
-                raise ValueError(
-                    "Debes indicar al menos un servicio y su profesional."
-                )
+                raise ValueError("Debes indicar al menos un servicio y su profesional.")
 
             self.servicios = [
                 ServicioCitaCreate(
@@ -172,9 +178,18 @@ class PaginatedResponse(BaseModel, Generic[T]):
 
 # --- SERVICIOS ---
 class ServicioBase(BaseModel):
-    nombre: str = Field(..., min_length=2, max_length=100, description="Nombre del servicio (ej. Manicure, Peluquería)")
-    descripcion: str | None = Field(None, max_length=255, description="Descripción breve del servicio")
-    duracion_minutos: int = Field(..., gt=0, description="La duración debe ser mayor a 0 minutos")
+    nombre: str = Field(
+        ...,
+        min_length=2,
+        max_length=100,
+        description="Nombre del servicio (ej. Manicure, Peluquería)",
+    )
+    descripcion: str | None = Field(
+        None, max_length=255, description="Descripción breve del servicio"
+    )
+    duracion_minutos: int = Field(
+        ..., gt=0, description="La duración debe ser mayor a 0 minutos"
+    )
     precio: Decimal = Field(..., ge=0, description="El precio no puede ser negativo")
 
 

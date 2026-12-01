@@ -1,4 +1,3 @@
-
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -13,7 +12,6 @@ from app.infrastructure.models import ServicioORM
 
 
 class ServicioRepository(ServicioRepositorio):
-
     def __init__(self, db: Session):
         self.db = db
 
@@ -29,14 +27,10 @@ class ServicioRepository(ServicioRepositorio):
         consulta = self.db.query(ServicioORM)
 
         if solo_activos:
-            consulta = consulta.filter(
-                ServicioORM.activo.is_(True)
-            )
+            consulta = consulta.filter(ServicioORM.activo.is_(True))
 
         if buscar:
-            consulta = consulta.filter(
-                ServicioORM.nombre.ilike(f"%{buscar}%")
-            )
+            consulta = consulta.filter(ServicioORM.nombre.ilike(f"%{buscar}%"))
 
         total = consulta.count()
 
@@ -56,17 +50,9 @@ class ServicioRepository(ServicioRepositorio):
         else:
             consulta = consulta.order_by(campo.asc())
 
-        modelos = (
-            consulta
-            .offset((pagina - 1) * limite)
-            .limit(limite)
-            .all()
-        )
+        modelos = consulta.offset((pagina - 1) * limite).limit(limite).all()
 
-        servicios = [
-            ServicioMapper.a_entidad(modelo)
-            for modelo in modelos
-        ]
+        servicios = [ServicioMapper.a_entidad(modelo) for modelo in modelos]
 
         return servicios, total
 

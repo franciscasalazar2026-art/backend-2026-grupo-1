@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -83,9 +83,7 @@ class DetalleReservaORM(Base):
         back_populates="detalles",
     )
 
-    profesional_servicio: Mapped[
-        "ProfesionalServicioORM"
-    ] = relationship(
+    profesional_servicio: Mapped["ProfesionalServicioORM"] = relationship(
         "ProfesionalServicioORM",
         back_populates="detalles",
     )

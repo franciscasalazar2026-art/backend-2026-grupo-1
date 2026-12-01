@@ -1,4 +1,4 @@
-﻿import re
+import re
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
@@ -9,7 +9,9 @@ _EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 def _validar_email_flexible(value: str) -> str:
     limpio = value.strip().lower()
     if not _EMAIL_REGEX.match(limpio):
-        raise ValueError("El correo electrónico debe tener un formato válido (ej. usuario@dominio.cl).")
+        raise ValueError(
+            "El correo electrónico debe tener un formato válido (ej. usuario@dominio.cl)."
+        )
     return limpio
 
 
@@ -17,9 +19,16 @@ EmailFlexible = Annotated[str, AfterValidator(_validar_email_flexible)]
 
 
 class ClienteBase(BaseModel):
-    nombre: str = Field(..., min_length=2, max_length=100, description="Nombre completo del cliente")
-    email: EmailFlexible = Field(..., description="Correo electrónico del cliente (acepta dominios de prueba .test)")
-    telefono: str = Field(..., min_length=8, max_length=15, description="Teléfono de contacto")
+    nombre: str = Field(
+        ..., min_length=2, max_length=100, description="Nombre completo del cliente"
+    )
+    email: EmailFlexible = Field(
+        ...,
+        description="Correo electrónico del cliente (acepta dominios de prueba .test)",
+    )
+    telefono: str = Field(
+        ..., min_length=8, max_length=15, description="Teléfono de contacto"
+    )
 
 
 class ClienteCreate(ClienteBase):

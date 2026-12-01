@@ -34,16 +34,34 @@ def test_openapi_documents_routes_parameters_models_and_status_codes(client):
         ("/citas/{cita_id}", "delete"): {"204", "401", "403", "404", "409"},
         ("/profesionales", "post"): {"201", "401", "403", "409", "422"},
         ("/profesionales/{profesional_id}", "put"): {
-            "200", "401", "403", "404", "409", "422"
+            "200",
+            "401",
+            "403",
+            "404",
+            "409",
+            "422",
         },
         ("/profesionales/{profesional_id}", "delete"): {
-            "204", "401", "403", "404", "422"
+            "204",
+            "401",
+            "403",
+            "404",
+            "422",
         },
         ("/profesionales/{profesional_id}/restaurar", "patch"): {
-            "200", "401", "403", "404", "422"
+            "200",
+            "401",
+            "403",
+            "404",
+            "422",
         },
         ("/profesionales/{profesional_id}/servicios", "post"): {
-            "201", "401", "403", "404", "409", "422"
+            "201",
+            "401",
+            "403",
+            "404",
+            "409",
+            "422",
         },
     }
 
@@ -73,7 +91,7 @@ def test_openapi_documents_routes_parameters_models_and_status_codes(client):
         ("/profesionales/{profesional_id}/restaurar", "patch"),
         ("/profesionales/{profesional_id}/servicios", "post"),
     )
-    
+
     for path, method in bearer_operations:
         assert {"HTTPBearer": []} in paths[path][method]["security"]
 

@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.application.services.profesional_servicio import (
@@ -34,8 +33,12 @@ router = APIRouter(
     description="Obtiene profesionales con búsqueda y filtro de activos.",
 )
 def listar_profesionales(
-    buscar: str | None = Query(None, description="Texto a buscar en nombre o especialidad"),
-    solo_activos: bool = Query(True, description="Mostrar únicamente profesionales activos"),
+    buscar: str | None = Query(
+        None, description="Texto a buscar en nombre o especialidad"
+    ),
+    solo_activos: bool = Query(
+        True, description="Mostrar únicamente profesionales activos"
+    ),
     pagina: int = Query(1, ge=1),
     limite: int = Query(10, ge=1, le=100),
     servicio: ServicioProfesional = Depends(obtener_servicio_profesional),

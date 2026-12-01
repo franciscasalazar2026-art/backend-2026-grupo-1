@@ -36,16 +36,17 @@ def test_seed_is_reproducible_and_creates_connected_rows(db_session):
     assert db_session.scalar(select(func.count(ProfesionalServicioORM.id))) == 2
     assert db_session.scalar(select(func.count(ReservaORM.id))) == 3
     cliente_uno = db_session.scalar(
-        select(ClienteORM).where(
-            ClienteORM.email == "seed.cliente1@example.test"
-        )
+        select(ClienteORM).where(ClienteORM.email == "seed.cliente1@example.test")
     )
     assert cliente_uno is not None
-    assert db_session.scalar(
-        select(func.count(ReservaORM.id)).where(
-            ReservaORM.cliente_id == cliente_uno.id
+    assert (
+        db_session.scalar(
+            select(func.count(ReservaORM.id)).where(
+                ReservaORM.cliente_id == cliente_uno.id
+            )
         )
-    ) == 2
+        == 2
+    )
     assert db_session.scalar(select(func.count(CitaORM.id))) == 3
 
 
@@ -53,14 +54,10 @@ def test_seed_creates_demo_users_with_secure_passwords(db_session):
     seed_data(db_session)
 
     admin = db_session.scalar(
-        select(UsuarioORM).where(
-            UsuarioORM.email == "admin.demo@example.com"
-        )
+        select(UsuarioORM).where(UsuarioORM.email == "admin.demo@example.com")
     )
     cliente = db_session.scalar(
-        select(UsuarioORM).where(
-            UsuarioORM.email == "cliente.demo@example.com"
-        )
+        select(UsuarioORM).where(UsuarioORM.email == "cliente.demo@example.com")
     )
 
     assert admin is not None
@@ -77,9 +74,7 @@ def test_seed_creates_demo_users_with_secure_passwords(db_session):
 
     seed_data(db_session)
 
-    assert db_session.scalar(
-        select(func.count(UsuarioORM.id))
-    ) == 2
+    assert db_session.scalar(select(func.count(UsuarioORM.id))) == 2
 
 
 @pytest.mark.parametrize(
@@ -121,7 +116,9 @@ def test_seed_demo_accounts_can_login_through_http(
     assert error["error"] == "HTTP_401"
 
 
-def test_seed_updates_legacy_demo_emails_preserving_identity_and_security_state(db_session):
+def test_seed_updates_legacy_demo_emails_preserving_identity_and_security_state(
+    db_session,
+):
     anteriores = [
         UsuarioORM(
             nombre="Nombre modificado del antiguo administrador",
@@ -146,8 +143,14 @@ def test_seed_updates_legacy_demo_emails_preserving_identity_and_security_state(
     db_session.add_all(anteriores)
     db_session.commit()
     campos_preservados = (
-        "id", "nombre", "password_hash", "rol", "activo", "token_version",
-        "intentos_fallidos", "bloqueado_hasta",
+        "id",
+        "nombre",
+        "password_hash",
+        "rol",
+        "activo",
+        "token_version",
+        "intentos_fallidos",
+        "bloqueado_hasta",
     )
     estado_anterior = {
         cuenta.id: {campo: getattr(cuenta, campo) for campo in campos_preservados}
@@ -169,10 +172,14 @@ def test_seed_updates_legacy_demo_emails_preserving_identity_and_security_state(
         } == estado_anterior
 
     assert verify_password("Clave anterior cambiada admin", anteriores[0].password_hash)
-    assert verify_password("Clave anterior cambiada cliente", anteriores[1].password_hash)
+    assert verify_password(
+        "Clave anterior cambiada cliente", anteriores[1].password_hash
+    )
 
 
-def test_seed_does_not_merge_legacy_account_when_current_demo_email_is_taken(db_session):
+def test_seed_does_not_merge_legacy_account_when_current_demo_email_is_taken(
+    db_session,
+):
     actuales = [
         UsuarioORM(
             nombre="Cuenta anterior de demostración",
@@ -196,8 +203,15 @@ def test_seed_does_not_merge_legacy_account_when_current_demo_email_is_taken(db_
     db_session.add_all(actuales)
     db_session.commit()
     campos_preservados = (
-        "id", "nombre", "email", "password_hash", "rol", "activo", "token_version",
-        "intentos_fallidos", "bloqueado_hasta",
+        "id",
+        "nombre",
+        "email",
+        "password_hash",
+        "rol",
+        "activo",
+        "token_version",
+        "intentos_fallidos",
+        "bloqueado_hasta",
     )
     estado_anterior = {
         cuenta.id: {campo: getattr(cuenta, campo) for campo in campos_preservados}

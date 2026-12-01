@@ -1,10 +1,8 @@
-
 from app.domain.entities.servicio import Servicio
 from app.infrastructure.models.servicio import ServicioORM
 
 
 class ServicioMapper:
-
     @staticmethod
     def a_entidad(modelo: ServicioORM) -> Servicio:
         return Servicio(

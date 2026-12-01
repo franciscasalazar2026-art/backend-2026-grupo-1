@@ -1,4 +1,3 @@
-﻿
 from math import ceil
 
 from app.application.puertos.servicio_repositorio import (
@@ -11,7 +10,6 @@ class ServicioNoEncontrado(Exception):
 
 
 class ServicioAplicacion:
-
     def __init__(self, repositorio: ServicioRepositorio):
         self.repositorio = repositorio
 

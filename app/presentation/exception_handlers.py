@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -27,7 +27,11 @@ def _extraer_mensaje_uniforme(raw_detail) -> str:
                 mensajes.append(f"{campo}: {msg}" if campo else msg)
             else:
                 mensajes.append(str(err))
-        return "; ".join(mensajes) if mensajes else "Error de validación en los datos enviados."
+        return (
+            "; ".join(mensajes)
+            if mensajes
+            else "Error de validación en los datos enviados."
+        )
     return str(raw_detail)
 
 
@@ -46,7 +50,9 @@ def registrar_manejadores_errores(app: FastAPI) -> None:
         )
 
     @app.exception_handler(RequestValidationError)
-    async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    async def validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ):
         mensaje = _extraer_mensaje_uniforme(exc.errors())
         return JSONResponse(
             status_code=HTTP_422_UNPROCESSABLE_CONTENT,

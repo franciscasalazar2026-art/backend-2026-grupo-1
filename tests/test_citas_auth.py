@@ -26,15 +26,11 @@ def obtener_payload(agenda_ids):
         ("DELETE", "/citas/1"),
     ],
 )
-def test_endpoints_citas_requieren_autenticacion(
-    client, agenda_ids, method, path
-):
+def test_endpoints_citas_requieren_autenticacion(client, agenda_ids, method, path):
     response = client.request(
         method,
         path,
-        json=obtener_payload(agenda_ids)
-        if method in ("POST", "PUT")
-        else None,
+        json=obtener_payload(agenda_ids) if method in ("POST", "PUT") else None,
     )
 
     assert response.status_code == 401
@@ -59,9 +55,7 @@ def test_usuario_cliente_no_puede_administrar_citas(
         method,
         path,
         headers=headers,
-        json=obtener_payload(agenda_ids)
-        if method in ("POST", "PUT")
-        else None,
+        json=obtener_payload(agenda_ids) if method in ("POST", "PUT") else None,
     )
 
     assert response.status_code == 403

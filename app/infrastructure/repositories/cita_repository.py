@@ -6,6 +6,13 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.application.puertos.cita_repositorio import CitaRepositorio
 from app.domain.models import EstadoCita
+from app.domain.rules.reglas_agenda import existe_solapamiento
+from app.domain.rules.reglas_entidades import (
+    validar_cliente_activo,
+    validar_profesional_activo,
+    validar_servicio_activo,
+)
+from app.domain.rules.reglas_fecha import validar_fecha_futura
 from app.infrastructure.mappers.cita_mapper import CitaMapper
 from app.infrastructure.models import (
     CitaORM,
@@ -73,14 +80,6 @@ class CitaRepository(CitaRepositorio):
             }
         )
 
-    def _validar_fecha_futura(self, fecha):
-        ahora = (
-            datetime.now(fecha.tzinfo) if fecha.tzinfo is not None else datetime.now()
-        )
-
-        if fecha <= ahora:
-            raise ValueError("No se puede agendar una cita en el pasado.")
-
     def _esta_cancelada(self, estado):
         valor = str(getattr(estado, "value", estado)).lower()
         return "cancel" in valor or "anulad" in valor
@@ -124,15 +123,12 @@ class CitaRepository(CitaRepositorio):
             inicio_nuevo = inicio
             fin_nuevo = fin
 
-            if inicio_existente.tzinfo is None and inicio_nuevo.tzinfo is not None:
-                inicio_existente = inicio_existente.replace(tzinfo=inicio_nuevo.tzinfo)
-                fin_existente = fin_existente.replace(tzinfo=inicio_nuevo.tzinfo)
-
-            elif inicio_existente.tzinfo is not None and inicio_nuevo.tzinfo is None:
-                inicio_nuevo = inicio_nuevo.replace(tzinfo=inicio_existente.tzinfo)
-                fin_nuevo = fin_nuevo.replace(tzinfo=inicio_existente.tzinfo)
-
-            if inicio_nuevo < fin_existente and inicio_existente < fin_nuevo:
+            if existe_solapamiento(
+                inicio_nuevo,
+                fin_nuevo,
+                inicio_existente,
+                fin_existente,
+            ):
                 return True
 
         return False
@@ -192,15 +188,17 @@ class CitaRepository(CitaRepositorio):
             datos["cliente_id"],
         )
 
-        if cliente is None or not cliente.activo:
+        if cliente is None:
             raise ValueError("El cliente no existe o está inactivo.")
+
+        validar_cliente_activo(cliente.activo)
 
         fecha = datetime.combine(
             datos["fecha"],
             datos["hora"],
         )
 
-        self._validar_fecha_futura(fecha)
+        validar_fecha_futura(fecha)
 
         servicios_validados = []
         hora_actual = fecha
@@ -216,11 +214,15 @@ class CitaRepository(CitaRepositorio):
                 item["profesional_id"],
             )
 
-            if servicio is None or not servicio.activo:
+            if servicio is None:
                 raise ValueError("El servicio no existe o está inactivo.")
 
-            if profesional is None or not profesional.activo:
+            validar_servicio_activo(servicio.activo)
+
+            if profesional is None:
                 raise ValueError("El profesional no existe o está inactivo.")
+
+            validar_profesional_activo(profesional.activo)
 
             relacion = self.db.scalar(
                 select(ProfesionalServicioORM).where(
@@ -319,7 +321,7 @@ class CitaRepository(CitaRepositorio):
                 nueva_hora,
             )
 
-            self._validar_fecha_futura(fecha_completa)
+            validar_fecha_futura(fecha_completa)
 
             hora_inicio = fecha_completa
             horarios = []

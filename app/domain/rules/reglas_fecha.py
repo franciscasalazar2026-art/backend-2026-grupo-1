@@ -7,9 +7,7 @@ def validar_fecha_futura(
 ) -> None:
     if ahora is None:
         ahora = (
-            datetime.now(fecha.tzinfo)
-            if fecha.tzinfo is not None
-            else datetime.now()
+            datetime.now(fecha.tzinfo) if fecha.tzinfo is not None else datetime.now()
         )
 
     if fecha <= ahora:

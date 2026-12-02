@@ -65,9 +65,7 @@ class CitaCreate(BaseModel):
     def asegurar_servicios(self):
         if not self.servicios:
             if self.servicio_id is None or self.profesional_id is None:
-                raise ValueError(
-                    "Debes indicar al menos un servicio y su profesional."
-                )
+                raise ValueError("Debes indicar al menos un servicio y su profesional.")
             self.servicios = [
                 ServicioCitaCreate(
                     servicio_id=self.servicio_id,

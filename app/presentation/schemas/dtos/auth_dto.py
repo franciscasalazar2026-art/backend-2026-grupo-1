@@ -67,9 +67,7 @@ class RefreshRequest(BaseModel):
 
     model_config = ConfigDict(
         json_schema_extra={
-            "example": {
-                "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-            }
+            "example": {"refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."}
         }
     )
 
@@ -84,9 +82,7 @@ class LogoutRequest(BaseModel):
 
     model_config = ConfigDict(
         json_schema_extra={
-            "example": {
-                "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-            }
+            "example": {"refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."}
         }
     )
 
@@ -182,9 +178,7 @@ class TokenResponse(BaseModel):
 
 
 class LoginResponse(TokenResponse):
-    usuario: UsuarioResponse = Field(
-        ..., description="Datos del usuario autenticado"
-    )
+    usuario: UsuarioResponse = Field(..., description="Datos del usuario autenticado")
 
 
 class MensajeResponse(BaseModel):

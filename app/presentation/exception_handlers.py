@@ -1,6 +1,11 @@
+import logging
+import uuid
+
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+
+logger = logging.getLogger(__name__)
 
 # El valor numérico conserva compatibilidad con versiones anteriores de Starlette.
 HTTP_422_UNPROCESSABLE_CONTENT = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422)
@@ -65,10 +70,18 @@ def registrar_manejadores_errores(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception):
+        error_id = str(uuid.uuid4())[:8]
+        logger.exception(
+            "Error interno no controlado [error_id=%s] en %s %s",
+            error_id,
+            request.method,
+            request.url.path,
+        )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={
                 "error": "INTERNAL_SERVER_ERROR",
+                "error_id": error_id,
                 "mensaje": "Ocurrió un error interno inesperado en el servidor.",
                 "detail": "Ocurrió un error interno inesperado en el servidor.",
             },
